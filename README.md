@@ -23,9 +23,9 @@
 ### 📊 **过去七天我的 GitHub 活动**
 
 ```text
-🌱 贡献次数           21 次
-📅 活跃天数           3 / 7 天
-📦 公开仓库           2 个
+🌱 贡献次数           26 次
+📅 活跃天数           4 / 7 天
+📦 公开仓库           3 个
 🔎 原创项目仓库       2 个
 ```
 
@@ -51,7 +51,14 @@
   <img src="images/contributions-light.svg" alt="过去三十天 GitHub 贡献趋势" width="900">
 </picture>
 
+### 🐍 **让每一次贡献留下轨迹**
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="images/snake-dark.svg">
+  <img src="images/snake-light.svg" alt="GitHub 贡献贪吃蛇动画" width="900">
+</picture>
+
 ---
 
-**最后更新**：2026年12月02日 10:53 (UTC+8)
+**最后更新**：2026年12月02日 10:58 (UTC+8)
 <!-- PROFILE:END -->
