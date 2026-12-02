@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """Publish only weekly durations and language totals from WakaTime."""
 
-import base64
 from datetime import datetime, timezone
 from html import escape
 import json
@@ -96,14 +95,13 @@ def replace_block(original, block):
 
 
 def main():
-    key = os.environ.get("WAKATIME_API_KEY", "").strip()
-    if not key:
-        print("WAKATIME_API_KEY is not configured; preserving the existing section.")
+    token = os.environ.get("WAKATIME_TOKEN", "").strip()
+    if not token:
+        print("WAKATIME_TOKEN is not configured; preserving the existing section.")
         return
     # Credentials stay in an HTTPS header, never in URLs, output or generated files.
-    auth = base64.b64encode(key.encode()).decode()
     request = Request(URL, headers={
-        "Authorization": f"Basic {auth}",
+        "Authorization": f"Bearer {token}",
         "Accept": "application/json",
         "User-Agent": "HublotCheung-profile",
     })
