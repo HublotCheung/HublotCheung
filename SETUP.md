@@ -16,7 +16,7 @@ GitHub 个人主页 README 必须放在与你的用户名同名的 **公开仓�
 - 仓库数量是当前总量，不是七天内新增数量。
 - 贪吃蛇：`Platane/snk` 根据本人贡献生成，支持深浅色。首次成功生成后显示；失败时保留旧图，其余统计继续更新。
 - 浏览量使用 Komarev 第三方计数，受图片缓存影响，不是独立访客数或历史总访问量。
-- 工作流仅需 GitHub 自动提供的 `GITHUB_TOKEN`，无需个人访问令牌。它不会读取私有仓库内容。
+- GitHub 图表使用自动提供的 `GITHUB_TOKEN`，无需 GitHub 个人访问令牌；WakaTime 统计另使用下文的 OAuth Secret。不会读取私有仓库内容。
 
 如推送步骤出现权限错误，在 **Settings → Actions → General → Workflow permissions** 检查是否允许读写。组织策略或分支保护也可能限制机器人推送。
 
@@ -24,7 +24,7 @@ GitHub 可能在公开仓库连续 60 天没有活动时停用定时工作流；
 
 ## 编辑自我介绍
 
-介绍、项目卡片和标题可以直接修改。GitHub 统计只替换两条 `PROFILE` 标记之间的内容；WakaTime 只替换两条 `WAKATIME` 标记之间的内容。保留标记即可。
+介绍、项目列表和标题可以直接修改。GitHub 统计只替换两条 `PROFILE` 标记之间的内容；WakaTime 只替换两条 `WAKATIME` 标记之间的内容。保留标记即可。
 
 ## 本地更新
 
@@ -63,4 +63,4 @@ TRAE 已安装官方扩展 `WakaTime.vscode-wakatime`。它从启用后记录编
 - <https://github.com/HublotCheung/steel-frontier>
 - <https://github.com/HublotCheung/agile-sofl-toolchain>
 
-新版布局借鉴 [antfu](https://github.com/antfu) 的极简居中导航和 [Braydon Coyer](https://github.com/braydoncoyer) 的项目分区，再结合学习手记的语气、双列项目卡片、折叠统计与贡献动画重新设计；未复制他人的自我介绍或成就。
+布局恢复为接近 [JaredYe04](https://github.com/JaredYe04) 的左对齐、纵向分区风格：简短介绍、项目列表、编程统计、语言分布、浏览量、贡献趋势和贪吃蛇动画。统计默认展开；自我介绍保留初学者、谦逊交流的主题，不展示地点、公司或学校。两个更新脚本均使用这一布局。

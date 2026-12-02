@@ -1,43 +1,16 @@
-<h1 align="center">你好，我是 Hublot 👋</h1>
+# Hublot Cheung 的个人主页
 
-<p align="center">
-  软件开发初学者，边学边做，慢慢积累。<br>
-  还有很多值得学习的地方，欢迎指教，也欢迎一起交流。
-</p>
+你好，我是 Hublot，一名软件开发初学者。
 
-<p align="center">
-  <samp>LEARN · BUILD · SHARE</samp>
-</p>
+在小项目中边学边做，慢慢积累。
+还有很多值得学习的地方，欢迎指教，也欢迎一起交流。
 
-<p align="center">
-  <a href="#边学边做">练习项目</a> ·
-  <a href="#最近的学习记录">学习记录</a> ·
-  <a href="https://github.com/HublotCheung/HublotCheung/issues">交流想法 ↗</a>
-</p>
+### 🛠️ **我的练习项目**
 
----
+- **[Steel Frontier · 钢铁前线](https://github.com/HublotCheung/steel-frontier)** — 用坦克与机甲小游戏练习交互设计、游戏规则和作品打磨。[在线游玩 ↗](https://hublotcheung.github.io/steel-frontier/)
+- **[Agile-SOFL Toolchain](https://github.com/HublotCheung/agile-sofl-toolchain)** — 从解析、校验到编辑器，学习语言工具链的构建。
 
-### 边学边做
-
-<table>
-  <tr>
-    <td width="50%" valign="top">
-      <h3>🎮 钢铁前线</h3>
-      <p>用坦克与机甲小游戏，练习交互设计、游戏规则和作品打磨。</p>
-      <p><sub>HTML5 Canvas · JavaScript · Electron</sub></p>
-      <a href="https://github.com/HublotCheung/steel-frontier">看看代码</a> ·
-      <a href="https://hublotcheung.github.io/steel-frontier/">玩一局 ↗</a>
-    </td>
-    <td width="50%" valign="top">
-      <h3>🧩 Agile-SOFL</h3>
-      <p>从解析、校验到编辑器，学习一套语言工具链是如何连接起来的。</p>
-      <p><sub>Parser · Language Server · VS Code</sub></p>
-      <a href="https://github.com/HublotCheung/agile-sofl-toolchain">看看代码 ↗</a>
-    </td>
-  </tr>
-</table>
-
-### 最近的学习记录
+### 📊 **过去七天我的编程活动统计**
 
 <!-- WAKATIME:START -->
 ```text
@@ -49,14 +22,14 @@
 
 <sub>2026-11-25 — 2026-12-01 · Asia/Shanghai · 不含今天。来源：WakaTime 的编辑器活动记录，包含 Other，不等同于电脑使用时长。</sub>
 
-<sub>同步于 2026-12-02 06:05 UTC</sub>
+<sub>同步于 2026-12-02 04:20 UTC</sub>
 <!-- WAKATIME:END -->
 
 <!-- PROFILE:START -->
 ### 📊 **过去七天我的 GitHub 活动**
 
 ```text
-🌱 贡献次数           34 次
+🌱 贡献次数           33 次
 📅 活跃天数           4 / 7 天
 📦 公开仓库           3 个
 🔎 原创项目仓库       2 个
@@ -93,5 +66,5 @@
 
 ---
 
-**最后更新**：2026年12月02日 14:05 (UTC+8)
+**最后更新**：2026年12月02日 14:03 (UTC+8)
 <!-- PROFILE:END -->
