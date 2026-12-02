@@ -172,41 +172,34 @@ def generate(repos, calendar, now):
     source = [r for r in public if not r.get("fork") and not r.get("archived") and r["name"].lower() != USER.lower()]
     languages = Counter(r["language"] for r in source if r.get("language"))
     updated = now.astimezone(timezone(timedelta(hours=8))).strftime("%Y年%m月%d日 %H:%M (UTC+8)")
-    block = f"""### 一点点积累
+    block = f"""### 📊 **过去七天我的 GitHub 活动**
 
-<p align="center">
-  <b>{sum(week)}</b> 次贡献 &nbsp; · &nbsp;
-  <b>{sum(v > 0 for v in week)} / 7</b> 天有更新 &nbsp; · &nbsp;
-  <b>{len(source)}</b> 个原创项目
-</p>
+```text
+🌱 贡献次数           {sum(week)} 次
+📅 活跃天数           {sum(v > 0 for v in week)} / 7 天
+📦 公开仓库           {len(public)} 个
+🔎 原创项目仓库       {len(source)} 个
+```
 
-<p align="center"><sub>{dates[-7]} — {dates[-1]} · GitHub 公开贡献 · UTC</sub></p>
+<sub>最近七天：{dates[-7]} 至 {dates[-1]}（UTC，含今天）。贡献数来自 GitHub 公开日历；仓库数为当前总量。</sub>
 
-<details>
-<summary>展开贡献趋势与项目语言</summary>
-
-<br>
-
-{picture("contributions", "过去三十天 GitHub 贡献趋势", 900)}
+### 📊 **编程语言占比**
 
 {picture("languages", "公开原创仓库的主要语言分布", 600)}
 
-<sub>贡献包含提交、PR、Issue 等；当天可能尚未结束。语言按公开原创项目的主要语言计数，排除 Fork、归档及主页仓库，项目数为当前总量。编程时长以独立的 WakaTime 记录为准。</sub>
+<sub>按各公开原创项目的主要语言计数，排除 Fork、归档仓库和主页仓库；不代表代码量或编程时长。</sub>
 
-</details>
+### 👀 **主页浏览量**
+
+![Profile Views](https://komarev.com/ghpvc/?username={USER}&style=flat&color=blue)
+
+### 📈 **过去 30 天贡献趋势**
+
+{picture("contributions", "过去三十天 GitHub 贡献趋势", 900)}
 """
     if (ROOT / "images/snake-light.svg").exists() and (ROOT / "images/snake-dark.svg").exists():
-        block += f'\n{picture("snake", "一点点积累的 GitHub 贡献轨迹", 900)}\n'
-    block += f"""
----
-
-<p align="center">
-  <sub>感谢来访，愿我们都能在交流中进步。</sub><br>
-  <img src="https://komarev.com/ghpvc/?username={USER}&amp;style=flat&amp;color=0f766e&amp;label=visits" alt="主页浏览量">
-</p>
-
-<p align="center"><sub>GitHub 记录更新于 {updated}</sub></p>
-"""
+        block += f'\n### 🐍 **贡献轨迹**\n\n{picture("snake", "GitHub 贡献贪吃蛇动画", 900)}\n'
+    block += f"\n---\n\n**最后更新**：{updated}\n"
     readme_path = ROOT / "README.md"
     original = readme_path.read_text(encoding="utf-8")
     start, end = "<!-- PROFILE:START -->", "<!-- PROFILE:END -->"

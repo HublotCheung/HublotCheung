@@ -65,9 +65,10 @@ def render(payload, now):
     # WakaTime supplies the period; it normally excludes today for last_7_days.
     note = "包含今天" if data.get("is_including_today") else "不含今天"
     period = f"{start:%Y-%m-%d} — {end:%Y-%m-%d} · {safe_text(zone_name)} · {note}"
-    block = f"""<p align="center">
-  <b>{duration(total)}</b> 的编程记录 &nbsp; · &nbsp; 日均 <b>{duration(average)}</b>
-</p>
+    block = f"""```text
+⏱️ 编程时间      {duration(total)}
+📅 日均时间      {duration(average)}
+```
 
 """
     if not total:
