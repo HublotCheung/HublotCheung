@@ -2,13 +2,11 @@
 
 你好，我是 Hublot，一名软件开发初学者。
 
-在小项目中边学边做，慢慢积累。
-还有很多值得学习的地方，欢迎指教，也欢迎一起交流。
+正在从小游戏开始，学习把想法变成可以体验的作品。
 
-### 🛠️ **我的练习项目**
+最近在做 [Steel Frontier · 钢铁前线](https://github.com/HublotCheung/steel-frontier)，在坦克与机甲的世界里，一点点练习开发、打磨细节。
 
-- **[Steel Frontier · 钢铁前线](https://github.com/HublotCheung/steel-frontier)** — 用坦克与机甲小游戏练习交互设计、游戏规则和作品打磨。[在线游玩 ↗](https://hublotcheung.github.io/steel-frontier/)
-- **[Agile-SOFL Toolchain](https://github.com/HublotCheung/agile-sofl-toolchain)** — 从解析、校验到编辑器，学习语言工具链的构建。
+所知尚浅，慢慢积累。欢迎指教，也欢迎一起交流学习。
 
 ### 📊 **过去七天我的编程活动统计**
 
@@ -68,3 +66,5 @@
 
 **最后更新**：2026年12月02日 14:05 (UTC+8)
 <!-- PROFILE:END -->
+
+<sub>统计口径说明：上方“原创项目仓库”指符合筛选条件的非 Fork 仓库，不代表作品原创归属。其中包含 [Agile-SOFL Toolchain](https://github.com/HublotCheung/agile-sofl-toolchain)，该项目属于 [JaredYe04](https://github.com/JaredYe04)，仍计入项目统计。</sub>
