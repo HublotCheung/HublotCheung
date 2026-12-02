@@ -42,11 +42,12 @@ TRAE 已安装官方扩展 `WakaTime.vscode-wakatime`。它从启用后记录编
 
 1. 在 <https://wakatime.com> 注册或登录，打开 <https://wakatime.com/api-key>。
 2. 在 TRAE 按 `⌘⇧P`，运行 `WakaTime: Api Key`，将密钥填入。也可在本机 `~/.wakatime.cfg` 的 `[settings]` 下配置 `api_key`。
-3. 打开仓库的 [Actions Secrets](https://github.com/HublotCheung/HublotCheung/settings/secrets/actions/new)，新建名为 **`WAKATIME_API_KEY`** 的 Repository Secret，值填入同一个 API Key。
-4. 在编辑器中正常打开、编辑自己的代码，再检查 [WakaTime Dashboard](https://wakatime.com/dashboard) 是否出现真实活动。
-5. 到 [Update profile](https://github.com/HublotCheung/HublotCheung/actions/workflows/update-profile.yml) 手动运行一次。此后随每天的工作流自动同步。
+3. 打开 <https://wakatime.com/oauth>，复制个人 OAuth Token。它与编辑器 API Key 不同：WakaTime 当前将 API Key 限定为插件使用，读取账户统计需要 OAuth Token。
+4. 打开仓库的 [Actions Secrets](https://github.com/HublotCheung/HublotCheung/settings/secrets/actions/new)，新建名为 **`WAKATIME_TOKEN`** 的 Repository Secret，值填入 OAuth Token。
+5. 在编辑器中正常打开、编辑自己的代码，再检查 [WakaTime Dashboard](https://wakatime.com/dashboard) 是否出现真实活动。
+6. 到 [Update profile](https://github.com/HublotCheung/HublotCheung/actions/workflows/update-profile.yml) 手动运行一次。此后随每天的工作流自动同步。
 
-密钥只保存于本机配置和 GitHub 加密 Secret，不要写入 README、项目文件或聊天。
+编辑器 API Key 只保存于本机插件配置；OAuth Token 只保存于 GitHub 加密 Secret。不要把二者写入 README、项目文件或聊天，也不要将 OAuth Token 填入编辑器的 API Key 设置。
 
 公开主页仅输出总时长、日均和语言用时，不输出项目名称、路径、机器名称或原始 API 响应。时长包含 WakaTime 的 Other 类别。
 

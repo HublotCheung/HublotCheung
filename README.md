@@ -40,14 +40,22 @@
 ### 最近的学习记录
 
 <!-- WAKATIME:START -->
-<sub>WakaTime 编程记录尚未启用。</sub>
+<p align="center">
+  <b>0 分钟</b> 的编程记录 &nbsp; · &nbsp; 日均 <b>0 分钟</b>
+</p>
+
+🌱 已连接 WakaTime，这个统计周期还没有编程记录。慢慢积累，从下一次练习开始。
+
+<sub>2026-11-25 — 2026-12-01 · Asia/Shanghai · 不含今天。来源：WakaTime 的编辑器活动记录，包含 Other，不等同于电脑使用时长。</sub>
+
+<sub>同步于 2026-12-02 04:18 UTC</sub>
 <!-- WAKATIME:END -->
 
 <!-- PROFILE:START -->
 ### 一点点积累
 
 <p align="center">
-  <b>31</b> 次贡献 &nbsp; · &nbsp;
+  <b>30</b> 次贡献 &nbsp; · &nbsp;
   <b>4 / 7</b> 天有更新 &nbsp; · &nbsp;
   <b>2</b> 个原创项目
 </p>
@@ -85,5 +93,5 @@
   <img src="https://komarev.com/ghpvc/?username=HublotCheung&amp;style=flat&amp;color=0f766e&amp;label=visits" alt="主页浏览量">
 </p>
 
-<p align="center"><sub>GitHub 记录更新于 2026年12月02日 12:19 (UTC+8)</sub></p>
+<p align="center"><sub>GitHub 记录更新于 2026年12月02日 11:45 (UTC+8)</sub></p>
 <!-- PROFILE:END -->
