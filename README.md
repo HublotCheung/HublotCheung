@@ -1,29 +1,53 @@
-# Hublot Cheung 的个人主页
+<h1 align="center">你好，我是 Hublot 👋</h1>
 
-欢迎来到我的世界。
-这里记录探索，也记录把想法变成作品的过程。
+<p align="center">
+  软件开发初学者，边学边做，慢慢积累。<br>
+  还有很多值得学习的地方，欢迎指教，也欢迎一起交流。
+</p>
 
-我关注 **数据分析、AI Agent 与软件工程**，
-用数据理解问题，用代码实现想法，
-在严谨的系统设计与有趣的游戏创作之间，保持好奇。
+<p align="center">
+  <samp>LEARN · BUILD · SHARE</samp>
+</p>
 
-从 Agile-SOFL 的语言工具链，到《钢铁前线》的坦克与机甲战场，
-我喜欢让抽象的想法成为可以运行、可以体验、可以不断改进的作品。
+<p align="center">
+  <a href="#边学边做">练习项目</a> ·
+  <a href="#最近的学习记录">学习记录</a> ·
+  <a href="https://github.com/HublotCheung/HublotCheung/issues">交流想法 ↗</a>
+</p>
 
-每一次迭代，都让想法向现实靠近一点。
+---
 
-📍 Shanghai · **Data Analysis | AI Agent | Software Engineering**
+### 边学边做
 
-### 🛠️ **正在构建的世界**
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>🎮 钢铁前线</h3>
+      <p>用坦克与机甲小游戏，练习交互设计、游戏规则和作品打磨。</p>
+      <p><sub>HTML5 Canvas · JavaScript · Electron</sub></p>
+      <a href="https://github.com/HublotCheung/steel-frontier">看看代码</a> ·
+      <a href="https://hublotcheung.github.io/steel-frontier/">玩一局 ↗</a>
+    </td>
+    <td width="50%" valign="top">
+      <h3>🧩 Agile-SOFL</h3>
+      <p>从解析、校验到编辑器，学习一套语言工具链是如何连接起来的。</p>
+      <p><sub>Parser · Language Server · VS Code</sub></p>
+      <a href="https://github.com/HublotCheung/agile-sofl-toolchain">看看代码 ↗</a>
+    </td>
+  </tr>
+</table>
 
-- **[Steel Frontier · 钢铁前线](https://github.com/HublotCheung/steel-frontier)** — 基于 HTML5 Canvas 的坦克与机甲攻防游戏，支持多种模式、本地双人、十种语言和 Electron 桌面版。[进入战场 ↗](https://hublotcheung.github.io/steel-frontier/)
-- **[Agile-SOFL Toolchain](https://github.com/HublotCheung/agile-sofl-toolchain)** — 探索形式化规格与开发工具，涵盖解析器、语义分析、语言服务器和 VS Code 扩展，并继续完善可视化编辑与智能体能力。
+### 最近的学习记录
+
+<!-- WAKATIME:START -->
+<sub>WakaTime 编程记录尚未启用。</sub>
+<!-- WAKATIME:END -->
 
 <!-- PROFILE:START -->
 ### 一点点积累
 
 <p align="center">
-  <b>28</b> 次贡献 &nbsp; · &nbsp;
+  <b>27</b> 次贡献 &nbsp; · &nbsp;
   <b>4 / 7</b> 天有更新 &nbsp; · &nbsp;
   <b>2</b> 个原创项目
 </p>
@@ -61,5 +85,5 @@
   <img src="https://komarev.com/ghpvc/?username=HublotCheung&amp;style=flat&amp;color=0f766e&amp;label=visits" alt="主页浏览量">
 </p>
 
-<p align="center"><sub>GitHub 记录更新于 2026年12月02日 11:44 (UTC+8)</sub></p>
+<p align="center"><sub>GitHub 记录更新于 2026年12月02日 11:41 (UTC+8)</sub></p>
 <!-- PROFILE:END -->
