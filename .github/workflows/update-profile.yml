@@ -45,7 +45,7 @@ jobs:
       - name: Refresh WakaTime learning record
         continue-on-error: true
         env:
-          WAKATIME_API_KEY: ${{ secrets.WAKATIME_API_KEY }}
+          WAKATIME_TOKEN: ${{ secrets.WAKATIME_TOKEN }}
         run: python scripts/update_wakatime.py
       - name: Publish changes
         run: |
