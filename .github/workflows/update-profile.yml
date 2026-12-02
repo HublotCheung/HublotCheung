@@ -42,6 +42,11 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python scripts/update_profile.py
+      - name: Refresh WakaTime learning record
+        continue-on-error: true
+        env:
+          WAKATIME_API_KEY: ${{ secrets.WAKATIME_API_KEY }}
+        run: python scripts/update_wakatime.py
       - name: Publish changes
         run: |
           git config user.name "github-actions[bot]"
