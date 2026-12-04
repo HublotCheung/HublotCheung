@@ -70,7 +70,7 @@
 🔎 原创项目仓库       2 个
 ```
 
-<sub>最近七天：2026-11-27 至 2026-12-03（UTC，含今天）。贡献数来自 GitHub 公开日历；仓库数为当前总量。</sub>
+<sub>最近七天：2026-11-28 至 2026-12-04（UTC，含今天）。贡献数来自 GitHub 公开日历；仓库数为当前总量。</sub>
 
 ### 📊 **编程语言占比**
 
@@ -101,7 +101,7 @@
 
 ---
 
-**最后更新**：2026年12月03日 23:56 (UTC+8)
+**最后更新**：2026年12月05日 05:30 (UTC+8)
 <!-- PROFILE:END -->
 
 <sub>统计口径说明：上方“原创项目仓库”指符合筛选条件的非 Fork 仓库，不代表作品原创归属。其中包含 [Agile-SOFL Toolchain](https://github.com/HublotCheung/agile-sofl-toolchain)，该项目属于 [JaredYe04](https://github.com/JaredYe04)，仍计入项目统计。</sub>
