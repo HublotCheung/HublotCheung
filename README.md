@@ -2,97 +2,68 @@
 
 你好，我是 Hublot，一名软件开发初学者。
 
-正在从小游戏开始，学习把想法变成可以体验的作品。
+从小游戏开始，把想法一点点写成代码，
+也在每一次尝试中，学习把细节做好。
 
-最近在做 [Steel Frontier · 钢铁前线](https://github.com/HublotCheung/steel-frontier)，在坦克与机甲的世界里，一点点练习开发、打磨细节。
+在 [Steel Frontier · 钢铁前线](https://github.com/HublotCheung/steel-frontier) 和 [IRON VEIL](https://github.com/HublotCheung/iron-veil) 中，
+练习交互、琢磨规则，也慢慢积累自己的开发经验。
 
-所知尚浅，慢慢积累。欢迎指教，也欢迎一起交流学习。
+所知尚浅，保持好奇。
+欢迎指教，也欢迎一起交流学习。
 
-### 🎮 **来打一局**
-
-**Steel Frontier · 钢铁前线**  
-驾驶战车，变形机甲，守住指挥核心。我的开发练习，也欢迎成为你休息时的一局小游戏。
-
-**[▶ 开始游戏](https://hublotcheung.github.io/steel-frontier/)** · [📖 玩法手册](https://github.com/HublotCheung/steel-frontier/blob/main/docs/GAMEPLAY.md) · [💬 反馈与建议](https://github.com/HublotCheung/steel-frontier/issues/new/choose)
-
-<details>
-<summary>🎯 接受一个试玩挑战</summary>
-
-选一辆喜欢的战车，完成一波防守，再试一次机甲变形。
-
-玩完后，欢迎告诉我：**哪个瞬间最好玩？哪个操作最想改？**  
-带着截图或一句建议来交流就好，小白开发者认真听取反馈。
-
-</details>
-
-### 🧩 **补给箱谜题**
-
-休息 30 秒，帮维修站找回贴错的标签。
-
-三个箱子分别装着「只有弹药」「只有维修包」「两者混装」，但 **三个标签全都贴错了**。你从贴着「混装」标签的箱子里拿出一件物品，发现是弹药。
-
-**现在，能确定三个箱子各装着什么吗？**
-
-| 箱子 | A | B | C |
-| :--- | :---: | :---: | :---: |
-| 贴着的标签 | 只有弹药 | 只有维修包 | 两者混装 |
-| 已知线索 | 标签错误 | 标签错误 | 拿出了弹药，标签也错误 |
-
-<details>
-<summary>💡 给我一点提示</summary>
-
-先看 C 箱。它贴着「混装」，但标签一定错误，所以里面只可能有一种物品。
-
-</details>
-
-<details>
-<summary>🔓 我想好了，揭晓答案</summary>
-
-**A：只有维修包 · B：两者混装 · C：只有弹药。**
-
-1. C 不可能混装，又取出了弹药，因此只能是「只有弹药」。
-2. B 的标签「只有维修包」是错的，而「只有弹药」已经属于 C，所以 B 只能混装。
-3. 剩下的 A，就是「只有维修包」。
-
-🎉 补给归位。调试程序也常常如此：从一个确定的线索开始，逐个排除不可能。
-
-</details>
-
-<sub>这是主页里的独立逻辑小题；收起提示和答案后，也可以考考朋友。</sub>
+<sub>以下记录来自 GitHub 公开活动与仓库数据，按页面末尾的同步时间展示；不代表本地编程时长或电脑使用时长。</sub>
 
 <!-- PROFILE:START -->
-### 📊 **过去七天我的 GitHub 活动**
+### 📊 **过去七天我的开发活动**
 
 ```text
-🌱 贡献次数           20 次
-📅 活跃天数           3 / 7 天
+📝 最近七天 · GitHub 公开活动
+🌱 贡献次数           28 次
+📅 活跃天数           4 / 7 天
+
+📦 当前仓库与项目快照
 📦 公开仓库           3 个
-🔎 原创项目仓库       2 个
+🔎 统计项目           3 个（含指定项目）
+📂 可采集项目         2 个
+💾 可读代码体积       1.3 MiB
 ```
 
-<sub>最近七天：2026-12-03 至 2026-12-09（UTC，含今天）。贡献数来自 GitHub 公开日历；仓库数为当前总量。</sub>
+<sub>最近七天：2026-12-03 至 2026-12-09（UTC，含今天）。贡献包含提交、PR、Issue 等，不等同于提交次数；仓库、项目与代码体积为本次采集的当前快照。</sub>
+
+<sub>指定项目中有 1 个当前无法公开采集：HublotCheung/agile-sofl-toolchain。它们仍计入统计项目总数，语言代码字节未纳入；不沿用旧值或填零。</sub>
+
 
 ### 📊 **编程语言占比**
 
+```text
+💬 当前项目语言 · 代码体积 / 占比
+JavaScript                    1.1 MiB  ██████████████████░░  89.90%
+CSS                         111.2 KiB  ██░░░░░░░░░░░░░░░░░░   8.62%
+HTML                         14.9 KiB  ░░░░░░░░░░░░░░░░░░░░   1.15%
+Python                        2.5 KiB  ░░░░░░░░░░░░░░░░░░░░   0.19%
+Dockerfile                    1.4 KiB  ░░░░░░░░░░░░░░░░░░░░   0.10%
+Shell                           303 B  ░░░░░░░░░░░░░░░░░░░░   0.02%
+```
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="images/languages-dark.svg">
-  <img src="images/languages-light.svg" alt="公开原创仓库的主要语言分布" width="600">
+  <img src="images/languages-light.svg" alt="可采集项目的语言代码字节分布" width="600">
 </picture>
 
-<sub>按各公开原创项目的主要语言计数，排除 Fork、归档仓库和主页仓库；不代表代码量或编程时长。</sub>
+<sub>汇总各可采集项目默认分支的 GitHub Linguist 语言字节数；不是代码行数或编程时长。自动纳入新增的公开非 Fork、非归档项目，排除主页仓库，并包含明确指定的参考项目。</sub>
 
-### 👀 **主页浏览量**
+### 📊 **主页浏览量**
 
 ![Profile Views](https://komarev.com/ghpvc/?username=HublotCheung&style=flat&color=blue)
 
-### 📈 **过去 30 天贡献趋势**
+<sub>累计浏览参考值，包含重复访问，不代表独立访客人数。</sub>
+
+📈 **过去 30 天贡献趋势**
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="images/contributions-dark.svg">
   <img src="images/contributions-light.svg" alt="过去三十天 GitHub 贡献趋势" width="900">
 </picture>
-
-### 🐍 **贡献轨迹**
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="images/snake-dark.svg">
@@ -101,7 +72,9 @@
 
 ---
 
-**最后更新**：2026年12月09日 08:09 (UTC+8)
+**最后更新**：2026年12月09日 19:11 (UTC+8)
+
+<sub>每小时第 23 分钟计划自动采集，也支持手动刷新及主页源码变更触发。GitHub 数据缓存、图片缓存和任务排队可能造成延迟；采集失败时保留上次成功结果。</sub>
 <!-- PROFILE:END -->
 
-<sub>统计口径说明：上方“原创项目仓库”指符合筛选条件的非 Fork 仓库，不代表作品原创归属。其中包含 [Agile-SOFL Toolchain](https://github.com/HublotCheung/agile-sofl-toolchain)，该项目属于 [JaredYe04](https://github.com/JaredYe04)，仍计入项目统计。</sub>
+<sub>项目归属说明：统计项目总数包含指定参考项目 Agile-SOFL Toolchain，该项目属于 [JaredYe04](https://github.com/JaredYe04)，不代表我的原创作品；是否能采集其代码数据，见上方同步结果。</sub>
