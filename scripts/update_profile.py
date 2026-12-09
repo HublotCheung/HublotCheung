@@ -3,7 +3,7 @@
 
 import argparse
 from collections import Counter
-from datetime import date, datetime, timedelta, timezone
+from datetime import datetime, timedelta, timezone
 from html import escape
 from html.parser import HTMLParser
 import json
@@ -11,10 +11,13 @@ import math
 import os
 from pathlib import Path
 import re
+from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parents[1]
 USER = "HublotCheung"
+# Explicitly requested by the profile owner; attribution is not authorship.
+EXTRA_PROJECTS = {"HublotCheung/agile-sofl-toolchain": "JaredYe04"}
 COLORS = ["#3b82f6", "#14b8a6", "#f59e0b", "#a78bfa", "#f472b6", "#94a3b8"]
 THEMES = {
     "light": ("#ffffff", "#1f2937", "#64748b", "#e2e8f0"),
@@ -82,6 +85,63 @@ def collect_repositories(token):
         page += 1
 
 
+def collect_projects(repos, token):
+    public = [r for r in repos if not r.get("private", False)]
+    projects = {
+        r["full_name"].lower(): r for r in public
+        if not r.get("fork") and not r.get("archived")
+        and r["name"].lower() != USER.lower()
+    }
+    unavailable = []
+    for name in EXTRA_PROJECTS:
+        if name.lower() in projects:
+            continue
+        try:
+            repo = json.loads(fetch(f"https://api.github.com/repos/{name}", token))
+        except HTTPError as error:
+            if error.code != 404:
+                raise
+            unavailable.append(name)
+            continue
+        if not isinstance(repo, dict) or not isinstance(repo.get("full_name"), str):
+            raise ValueError("Invalid project metadata; preserving previous statistics.")
+        # Never publish private repository metadata via this public profile.
+        if repo.get("private") or repo.get("archived"):
+            unavailable.append(name)
+            continue
+        projects[repo["full_name"].lower()] = repo
+    return public, list(projects.values()), unavailable
+
+
+def collect_languages(projects, token):
+    languages = Counter()
+    for repo in projects:
+        payload = json.loads(fetch(
+            f'https://api.github.com/repos/{repo["full_name"]}/languages', token
+        ))
+        if not isinstance(payload, dict):
+            raise ValueError("Invalid language response; preserving previous statistics.")
+        for name, amount in payload.items():
+            if not isinstance(name, str) or type(amount) is not int or amount < 0:
+                raise ValueError("Invalid language byte count; preserving previous statistics.")
+            languages[name] += amount
+    return Counter({name: amount for name, amount in languages.items() if amount})
+
+
+def language_items(languages):
+    items = sorted(languages.items(), key=lambda item: (-item[1], item[0]))
+    if len(items) > 6:
+        items = items[:5] + [("其他语言", sum(n for _, n in items[5:]))]
+    return items
+
+
+def byte_size(value):
+    for unit in ("B", "KiB", "MiB", "GiB", "TiB"):
+        if value < 1024 or unit == "TiB":
+            return f"{value:,.0f} {unit}" if unit == "B" else f"{value:,.1f} {unit}"
+        value /= 1024
+
+
 def text(x, y, value, color, size=14, extra=""):
     return f'<text x="{x}" y="{y}" fill="{color}" font-size="{size}" {extra}>{escape(str(value))}</text>'
 
@@ -100,12 +160,10 @@ def svg(width, height, theme, title, body):
 
 def language_chart(languages, theme):
     _, fg, muted, border = THEMES[theme]
-    items = sorted(languages.items(), key=lambda item: (-item[1], item[0]))
-    if len(items) > 6:
-        items = items[:5] + [("Other", sum(n for _, n in items[5:]))]
+    items = language_items(languages)
     total = sum(languages.values())
     body = text(28, 35, "编程语言分布", fg, 18, 'font-weight="600"')
-    body += text(28, 59, "公开原创仓库 · 按主要语言计数", muted, 12)
+    body += text(28, 59, "可采集项目 · GitHub Linguist 代码字节占比", muted, 12)
     body += f'<circle cx="138" cy="163" r="65" fill="none" stroke="{border}" stroke-width="25"/>'
     offset = 0
     for i, (name, count) in enumerate(items):
@@ -120,12 +178,12 @@ def language_chart(languages, theme):
         y = 105 + i * 27
         body += f'<circle cx="267" cy="{y-5}" r="5" fill="{COLORS[i]}"/>'
         body += text(282, y, name, fg)
-        body += text(555, y, f"{fraction:.1%} · {count}", muted, 13, 'text-anchor="end"')
-    body += text(138, 163, total, fg, 30, 'text-anchor="middle" font-weight="600"')
-    body += text(138, 186, "repositories", muted, 12, 'text-anchor="middle"')
+        body += text(572, y, f"{fraction:.1%} · {byte_size(count)}", muted, 12, 'text-anchor="end"')
+    body += text(138, 163, byte_size(total), fg, 22, 'text-anchor="middle" font-weight="600"')
+    body += text(138, 186, "code size", muted, 12, 'text-anchor="middle"')
     if not total:
         body += text(265, 153, "暂无可统计的语言数据", muted)
-    return svg(600, 275, theme, "公开原创仓库的主要语言分布", body)
+    return svg(600, 275, theme, "可采集项目的语言代码字节分布", body)
 
 
 def trend_chart(days, theme):
@@ -159,7 +217,7 @@ def picture(stem, alt, width):
     )
 
 
-def generate(repos, calendar, now):
+def generate(public, projects, unavailable, languages, calendar, now):
     # GitHub's public calendar is date based; retain its UTC day boundaries.
     today = now.astimezone(timezone.utc).date()
     dates = [(today - timedelta(days=i)).isoformat() for i in range(29, -1, -1)]
@@ -168,38 +226,70 @@ def generate(repos, calendar, now):
         raise ValueError(f"Missing calendar dates: {sorted(missing)}; refusing to replace them with zero.")
     days = {day: calendar[day] for day in dates}
     week = list(days.values())[-7:]
-    public = [r for r in repos if not r.get("private", False)]
-    source = [r for r in public if not r.get("fork") and not r.get("archived") and r["name"].lower() != USER.lower()]
-    languages = Counter(r["language"] for r in source if r.get("language"))
     updated = now.astimezone(timezone(timedelta(hours=8))).strftime("%Y年%m月%d日 %H:%M (UTC+8)")
-    block = f"""### 📊 **过去七天我的 GitHub 活动**
+    total_bytes = sum(languages.values())
+    project_count = len(projects) + len(unavailable)
+    language_rows = []
+    for name, amount in language_items(languages):
+        label = name.replace("\n", " ").replace("\r", " ").replace("`", "")[:24]
+        filled = round(amount / total_bytes * 20)
+        language_rows.append(
+            f"{label:<24} {byte_size(amount):>12}  "
+            f'{"█" * filled}{"░" * (20 - filled)}  {amount / total_bytes:6.2%}'
+        )
+    language_text = "\n".join(language_rows) or "暂无 GitHub 可识别的语言数据。"
+    unavailable_note = ""
+    if unavailable:
+        unavailable_note = (
+            f"\n<sub>指定项目中有 {len(unavailable)} 个当前无法公开采集："
+            + "、".join(escape(name) for name in unavailable)
+            + "。它们仍计入统计项目总数，语言代码字节未纳入；不沿用旧值或填零。</sub>\n"
+        )
+    block = f"""### 📊 **过去七天我的开发活动**
 
 ```text
+📝 最近七天 · GitHub 公开活动
 🌱 贡献次数           {sum(week)} 次
 📅 活跃天数           {sum(v > 0 for v in week)} / 7 天
+
+📦 当前仓库与项目快照
 📦 公开仓库           {len(public)} 个
-🔎 原创项目仓库       {len(source)} 个
+🔎 统计项目           {project_count} 个（含指定项目）
+📂 可采集项目         {len(projects)} 个
+💾 可读代码体积       {byte_size(total_bytes)}
 ```
 
-<sub>最近七天：{dates[-7]} 至 {dates[-1]}（UTC，含今天）。贡献数来自 GitHub 公开日历；仓库数为当前总量。</sub>
+<sub>最近七天：{dates[-7]} 至 {dates[-1]}（UTC，含今天）。贡献包含提交、PR、Issue 等，不等同于提交次数；仓库、项目与代码体积为本次采集的当前快照。</sub>
+{unavailable_note}
 
 ### 📊 **编程语言占比**
 
-{picture("languages", "公开原创仓库的主要语言分布", 600)}
+```text
+💬 当前项目语言 · 代码体积 / 占比
+{language_text}
+```
 
-<sub>按各公开原创项目的主要语言计数，排除 Fork、归档仓库和主页仓库；不代表代码量或编程时长。</sub>
+{picture("languages", "可采集项目的语言代码字节分布", 600)}
 
-### 👀 **主页浏览量**
+<sub>汇总各可采集项目默认分支的 GitHub Linguist 语言字节数；不是代码行数或编程时长。自动纳入新增的公开非 Fork、非归档项目，排除主页仓库，并包含明确指定的参考项目。</sub>
+
+### 📊 **主页浏览量**
 
 ![Profile Views](https://komarev.com/ghpvc/?username={USER}&style=flat&color=blue)
 
-### 📈 **过去 30 天贡献趋势**
+<sub>累计浏览参考值，包含重复访问，不代表独立访客人数。</sub>
+
+📈 **过去 30 天贡献趋势**
 
 {picture("contributions", "过去三十天 GitHub 贡献趋势", 900)}
 """
     if (ROOT / "images/snake-light.svg").exists() and (ROOT / "images/snake-dark.svg").exists():
-        block += f'\n### 🐍 **贡献轨迹**\n\n{picture("snake", "GitHub 贡献贪吃蛇动画", 900)}\n'
-    block += f"\n---\n\n**最后更新**：{updated}\n"
+        block += f'\n{picture("snake", "GitHub 贡献贪吃蛇动画", 900)}\n'
+    block += (
+        f"\n---\n\n**最后更新**：{updated}\n\n"
+        "<sub>每小时第 23 分钟计划自动采集，也支持手动刷新及主页源码变更触发。"
+        "GitHub 数据缓存、图片缓存和任务排队可能造成延迟；采集失败时保留上次成功结果。</sub>\n"
+    )
     readme_path = ROOT / "README.md"
     original = readme_path.read_text(encoding="utf-8")
     start, end = "<!-- PROFILE:START -->", "<!-- PROFILE:END -->"
@@ -208,11 +298,18 @@ def generate(repos, calendar, now):
     result = original.split(start)[0] + start + "\n" + block + end + original.split(end)[1]
     assets = ROOT / "images"
     assets.mkdir(exist_ok=True)
+    rendered = {}
     for theme in THEMES:
-        (assets / f"languages-{theme}.svg").write_text(language_chart(languages, theme), encoding="utf-8")
-        (assets / f"contributions-{theme}.svg").write_text(trend_chart(days, theme), encoding="utf-8")
+        rendered[f"languages-{theme}.svg"] = language_chart(languages, theme)
+        rendered[f"contributions-{theme}.svg"] = trend_chart(days, theme)
+    for name, content in rendered.items():
+        (assets / name).write_text(content, encoding="utf-8")
     readme_path.write_text(result, encoding="utf-8")
-    print(f"Updated profile: {len(public)} public repositories; {sum(week)} contributions over 7 days.")
+    print(
+        f"Updated profile: {len(public)} public repositories; "
+        f"{len(projects)}/{project_count} readable projects; "
+        f"{total_bytes} language bytes; {sum(week)} contributions over 7 days."
+    )
 
 
 def main():
@@ -220,11 +317,14 @@ def main():
     parser.add_argument("--repositories", type=Path, help="Use a verified local public repository snapshot.")
     parser.add_argument("--calendar", type=Path, help="Use a previously fetched public calendar HTML.")
     args = parser.parse_args()
-    repos = json.loads(args.repositories.read_text()) if args.repositories else collect_repositories(os.environ.get("GH_TOKEN"))
+    token = os.environ.get("GH_TOKEN")
+    repos = json.loads(args.repositories.read_text()) if args.repositories else collect_repositories(token)
+    public, projects, unavailable = collect_projects(repos, token)
+    languages = collect_languages(projects, token)
     markup = args.calendar.read_text() if args.calendar else fetch(f"https://github.com/users/{USER}/contributions")
     calendar = CalendarParser()
     calendar.feed(markup)
-    generate(repos, calendar.days(), datetime.now(timezone.utc))
+    generate(public, projects, unavailable, languages, calendar.days(), datetime.now(timezone.utc))
 
 
 if __name__ == "__main__":
