@@ -2,7 +2,7 @@ name: Update profile
 
 on:
   schedule:
-    - cron: "23 13 * * *"
+    - cron: "23 * * * *"
   workflow_dispatch:
   push:
     branches: [main]
@@ -42,11 +42,6 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python scripts/update_profile.py
-      - name: Refresh WakaTime learning record
-        continue-on-error: true
-        env:
-          WAKATIME_TOKEN: ${{ secrets.WAKATIME_TOKEN }}
-        run: python scripts/update_wakatime.py
       - name: Publish changes
         run: |
           git config user.name "github-actions[bot]"
