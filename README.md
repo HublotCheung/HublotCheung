@@ -63,5 +63,3 @@ Shell                           303 B  ░░░░░░░░░░░░░�
 
 **最后更新**：2026年12月10日 10:22 (UTC+8)
 <!-- PROFILE:END -->
-
-Agile-SOFL Toolchain 项目归属：[JaredYe04](https://github.com/JaredYe04)。
