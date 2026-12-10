@@ -238,17 +238,10 @@ def generate(public, projects, unavailable, languages, calendar, now):
             f'{"█" * filled}{"░" * (20 - filled)}  {amount / total_bytes:6.2%}'
         )
     language_text = "\n".join(language_rows) or "暂无 GitHub 可识别的语言数据。"
-    unavailable_note = ""
-    if unavailable:
-        unavailable_note = (
-            f"\n<sub>指定项目中有 {len(unavailable)} 个当前无法公开采集："
-            + "、".join(escape(name) for name in unavailable)
-            + "。它们仍计入统计项目总数，语言代码字节未纳入；不沿用旧值或填零。</sub>\n"
-        )
     block = f"""### 📊 **过去七天我的开发活动**
 
 ```text
-📝 最近七天 · GitHub 公开活动
+📝 {dates[-7]} — {dates[-1]} · UTC
 🌱 贡献次数           {sum(week)} 次
 📅 活跃天数           {sum(v > 0 for v in week)} / 7 天
 
@@ -259,9 +252,6 @@ def generate(public, projects, unavailable, languages, calendar, now):
 💾 可读代码体积       {byte_size(total_bytes)}
 ```
 
-<sub>最近七天：{dates[-7]} 至 {dates[-1]}（UTC，含今天）。贡献包含提交、PR、Issue 等，不等同于提交次数；仓库、项目与代码体积为本次采集的当前快照。</sub>
-{unavailable_note}
-
 ### 📊 **编程语言占比**
 
 ```text
@@ -271,13 +261,9 @@ def generate(public, projects, unavailable, languages, calendar, now):
 
 {picture("languages", "可采集项目的语言代码字节分布", 600)}
 
-<sub>汇总各可采集项目默认分支的 GitHub Linguist 语言字节数；不是代码行数或编程时长。自动纳入新增的公开非 Fork、非归档项目，排除主页仓库，并包含明确指定的参考项目。</sub>
-
 ### 📊 **主页浏览量**
 
 ![Profile Views](https://komarev.com/ghpvc/?username={USER}&style=flat&color=blue)
-
-<sub>累计浏览参考值，包含重复访问，不代表独立访客人数。</sub>
 
 📈 **过去 30 天贡献趋势**
 
@@ -285,11 +271,7 @@ def generate(public, projects, unavailable, languages, calendar, now):
 """
     if (ROOT / "images/snake-light.svg").exists() and (ROOT / "images/snake-dark.svg").exists():
         block += f'\n{picture("snake", "GitHub 贡献贪吃蛇动画", 900)}\n'
-    block += (
-        f"\n---\n\n**最后更新**：{updated}\n\n"
-        "<sub>每小时第 23 分钟计划自动采集，也支持手动刷新及主页源码变更触发。"
-        "GitHub 数据缓存、图片缓存和任务排队可能造成延迟；采集失败时保留上次成功结果。</sub>\n"
-    )
+    block += f"\n---\n\n**最后更新**：{updated}\n"
     readme_path = ROOT / "README.md"
     original = readme_path.read_text(encoding="utf-8")
     start, end = "<!-- PROFILE:START -->", "<!-- PROFILE:END -->"
