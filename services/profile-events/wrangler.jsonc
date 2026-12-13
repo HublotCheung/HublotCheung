@@ -5,7 +5,7 @@
   "compatibility_date": "2026-12-01",
   "workers_dev": true,
   "preview_urls": false,
-  "triggers": { "crons": ["*/5 * * * *"] },
+  "triggers": { "crons": ["* * * * *"] },
   "account_id": "6e3d183f9828aef7bac5533902dc3be2",
   "vars": {
     "PROFILE_OWNER": "HublotCheung",

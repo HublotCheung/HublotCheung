@@ -14,7 +14,7 @@ exhausted messages move to the dead-letter queue. The scheduled profile workflow
 remains a fallback. GitHub Actions queuing and statistics indexing can delay the
 visible update.
 
-A five-minute Worker schedule checks GitHub's authenticated delivery history,
+A one-minute Worker schedule checks GitHub's authenticated delivery history,
 recovers failed events using only their identifiers and requests redelivery.
 This covers initial workers.dev TLS certificate activation as well. Immediate
 webhook delivery requires that certificate to be active.
