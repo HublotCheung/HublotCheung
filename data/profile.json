@@ -1,6 +1,8 @@
 {
-  "updated_at": "2026-12-13T15:31:45.971458+00:00",
+  "updated_at": "2026-12-13T15:42:09.509076+00:00",
   "public_repositories": 4,
+  "total_repositories": 5,
+  "private_repositories": 1,
   "project_count": 4,
   "readable_projects": [
     {
@@ -16,16 +18,19 @@
       "pushed_at": "2026-12-13T15:31:23Z"
     }
   ],
-  "unavailable_project_count": 1,
+  "private_project_count": 1,
+  "unavailable_project_count": 0,
   "language_bytes": {
-    "CSS": 166328,
+    "Batchfile": 946,
+    "CSS": 180812,
     "Dockerfile": 1385,
-    "HTML": 28434,
-    "JavaScript": 1406891,
+    "HTML": 45820,
+    "JavaScript": 4064402,
     "Lua": 17458,
     "Python": 12134,
     "Shell": 303,
-    "TypeScript": 389720
+    "TypeScript": 2930513,
+    "Vue": 817226
   },
   "contributions": {
     "2026-11-14": 0,
@@ -57,13 +62,13 @@
     "2026-12-10": 3,
     "2026-12-11": 2,
     "2026-12-12": 0,
-    "2026-12-13": 19
+    "2026-12-13": 20
   },
   "image_versions": {
-    "languages-light.svg": "a2ae5b82e9a5",
-    "contributions-light.svg": "1772a09dfb6a",
-    "languages-dark.svg": "3e6506183c6a",
-    "contributions-dark.svg": "123c52bf5b92",
+    "languages-light.svg": "5d25dd3a313b",
+    "contributions-light.svg": "c5c41ce54478",
+    "languages-dark.svg": "34de2978fdaf",
+    "contributions-dark.svg": "c79e6ed40bbc",
     "snake-light.svg": "b9fc65f4552d",
     "snake-dark.svg": "9728a4e62a55"
   }

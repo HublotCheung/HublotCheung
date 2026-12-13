@@ -18,31 +18,32 @@
 
 ```text
 📝 2026-12-07 — 2026-12-13 · UTC
-🌱 贡献次数           36 次
+🌱 贡献次数           37 次
 📅 活跃天数           5 / 7 天
 
 📦 当前仓库与项目快照
+📦 全部仓库           5 个
 📦 公开仓库           4 个
-🔎 统计项目           4 个（含指定项目）
-📂 可采集项目         3 个
-💾 可读代码体积       1.9 MiB
+🔒 私有仓库           1 个
+🔎 统计项目           4 个
+💾 可读代码体积       7.7 MiB
 ```
 
 ### 📊 **编程语言占比**
 
 ```text
 💬 当前项目语言 · 代码体积 / 占比
-JavaScript                    1.3 MiB  ██████████████░░░░░░  69.56%
-TypeScript                  380.6 KiB  ████░░░░░░░░░░░░░░░░  19.27%
-CSS                         162.4 KiB  ██░░░░░░░░░░░░░░░░░░   8.22%
-HTML                         27.8 KiB  ░░░░░░░░░░░░░░░░░░░░   1.41%
-Lua                          17.0 KiB  ░░░░░░░░░░░░░░░░░░░░   0.86%
-其他语言                         13.5 KiB  ░░░░░░░░░░░░░░░░░░░░   0.68%
+JavaScript                    3.9 MiB  ██████████░░░░░░░░░░  50.36%
+TypeScript                    2.8 MiB  ███████░░░░░░░░░░░░░  36.31%
+Vue                         798.1 KiB  ██░░░░░░░░░░░░░░░░░░  10.13%
+CSS                         176.6 KiB  ░░░░░░░░░░░░░░░░░░░░   2.24%
+HTML                         44.7 KiB  ░░░░░░░░░░░░░░░░░░░░   0.57%
+其他语言                         31.5 KiB  ░░░░░░░░░░░░░░░░░░░░   0.40%
 ```
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="images/languages-dark.svg?v=3e6506183c6a">
-  <img src="images/languages-light.svg?v=a2ae5b82e9a5" alt="可采集项目的语言代码字节分布" width="600">
+  <source media="(prefers-color-scheme: dark)" srcset="images/languages-dark.svg?v=34de2978fdaf">
+  <img src="images/languages-light.svg?v=5d25dd3a313b" alt="全部项目的语言代码字节分布" width="600">
 </picture>
 
 ### 📊 **主页浏览量**
@@ -52,8 +53,8 @@ Lua                          17.0 KiB  ░░░░░░░░░░░░░�
 📈 **过去 30 天贡献趋势**
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="images/contributions-dark.svg?v=123c52bf5b92">
-  <img src="images/contributions-light.svg?v=1772a09dfb6a" alt="过去三十天 GitHub 贡献趋势" width="900">
+  <source media="(prefers-color-scheme: dark)" srcset="images/contributions-dark.svg?v=c79e6ed40bbc">
+  <img src="images/contributions-light.svg?v=c5c41ce54478" alt="过去三十天 GitHub 贡献趋势" width="900">
 </picture>
 
 <picture>
@@ -63,5 +64,5 @@ Lua                          17.0 KiB  ░░░░░░░░░░░░░�
 
 ---
 
-**最后更新**：2026年12月13日 23:31 (UTC+8)
+**最后更新**：2026年12月13日 23:42 (UTC+8)
 <!-- PROFILE:END -->

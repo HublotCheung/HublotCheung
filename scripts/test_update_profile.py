@@ -33,8 +33,8 @@ class ProfileTests(unittest.TestCase):
     def generate(self, projects, languages, calendar=None):
         with patch.object(profile, "ROOT", self.root):
             profile.generate(
-                projects + [{"name": profile.USER}], projects,
-                ["HublotCheung/agile-sofl-toolchain"], languages,
+                [r for r in projects if not r.get("private")] + [{"name": profile.USER}], projects,
+                [], languages,
                 self.calendar if calendar is None else calendar, self.now,
             )
         return (self.root / "README.md").read_text()
@@ -47,14 +47,14 @@ class ProfileTests(unittest.TestCase):
         projects = [self.repo("steel-frontier"), self.repo("cinderwake")]
         first = self.generate(projects, {"TypeScript": 900, "JavaScript": 100})
         self.assertIn("[CINDERWAKE · 烬醒]", first)
-        self.assertIn("统计项目           3 个", first)
+        self.assertIn("统计项目           2 个", first)
         self.assertIn("90.00%", first)
         self.assertNotIn("<sub>", first)
         self.assertTrue(first.endswith("<!-- PROFILE:END -->\n"))
         second = self.generate([self.repo("steel-frontier")], {"JavaScript": 200})
         self.assertNotIn("cinderwake", second)
         self.assertNotIn("TypeScript", second)
-        self.assertIn("统计项目           2 个", second)
+        self.assertIn("统计项目           1 个", second)
         self.assertIn("100.00%", second)
         state = json.loads((self.root / "data/profile.json").read_text())
         self.assertEqual(state["language_bytes"], {"JavaScript": 200})
@@ -88,18 +88,66 @@ class ProfileTests(unittest.TestCase):
             self.generate([], {})
         self.assertEqual(files(), before)
 
-    def test_private_reference_is_counted_without_language_collection(self):
+    def test_all_private_fork_and_archived_projects_are_collected(self):
         repos = [self.repo("steel-frontier"), dict(self.repo("hidden"), private=True)]
-        with patch.object(profile, "fetch", return_value=json.dumps({
-            "full_name": "HublotCheung/agile-sofl-toolchain", "private": True,
-        })):
-            public, projects, unavailable = profile.collect_projects(repos, None)
-        self.assertEqual(len(public), 1)
-        self.assertEqual(projects, [repos[0]])
-        self.assertEqual(unavailable, ["HublotCheung/agile-sofl-toolchain"])
+        repos += [dict(self.repo("forked"), fork=True), dict(self.repo("old"), archived=True)]
+        public, projects, unavailable = profile.collect_projects(repos, None)
+        self.assertEqual(len(public), 3)
+        self.assertEqual(len(projects), 4)
+        self.assertEqual(unavailable, [])
+        self.assertNotIn("hidden", profile.project_intro(projects))
+        self.assertNotIn("forked", profile.project_intro(projects))
+        self.assertNotIn("old", profile.project_intro(projects))
+
+    def test_private_names_never_enter_public_outputs(self):
+        secret_name = "confidential-project-123"
+        private_repo = dict(self.repo(secret_name), private=True)
+        result = self.generate([self.repo("steel-frontier"), private_repo],
+                               {"JavaScript": 100, "Java": 900})
+        # Supply the true public subset and total list as main() does.
+        with patch.object(profile, "ROOT", self.root):
+            profile.generate(
+                [self.repo("steel-frontier"), self.repo(profile.USER)],
+                [self.repo("steel-frontier"), private_repo], [],
+                {"JavaScript": 100, "Java": 900}, self.calendar, self.now,
+                [self.repo("steel-frontier"), self.repo(profile.USER), private_repo],
+            )
+        result = (self.root / "README.md").read_text()
+        self.assertIn("私有仓库           1 个", result)
+        self.assertIn("90.00%", result)
+        for path in self.root.rglob("*"):
+            if path.is_file():
+                self.assertNotIn(secret_name, path.read_text())
+        state = json.loads((self.root / "data/profile.json").read_text())
+        self.assertEqual(state["private_project_count"], 1)
+        self.assertEqual(state["total_repositories"], 3)
+
+    def test_authenticated_listing_and_failure_are_explicit(self):
+        with self.assertRaises(ValueError):
+            profile.collect_repositories(None)
+        with patch.object(profile, "fetch", side_effect=[
+            '{"login":"HublotCheung"}',
+            json.dumps([dict(self.repo("hidden"), private=True)]),
+        ]) as fetch:
+            projects = profile.collect_repositories("test-token")
+        self.assertTrue(projects[0]["private"])
+        self.assertIn("user/repos?affiliation=owner&visibility=all", fetch.call_args[0][0])
         with patch.object(profile, "fetch", side_effect=HTTPError("", 403, "", {}, None)):
             with self.assertRaises(HTTPError):
-                profile.collect_projects(repos, None)
+                profile.collect_repositories("invalid-token")
+
+    def test_authenticated_calendar_rejects_partial_or_failed_graphql(self):
+        response = {"data": {"user": {"contributionsCollection": {
+            "contributionCalendar": {"weeks": [{"contributionDays": [
+                {"date": "2026-12-13", "contributionCount": 7}
+            ]}]}
+        }}}}
+        with patch.object(profile, "fetch", return_value=json.dumps(response)) as request:
+            self.assertEqual(profile.collect_calendar("token", self.now), {"2026-12-13": 7})
+        self.assertEqual(request.call_args.args[0], "https://api.github.com/graphql")
+        with patch.object(profile, "fetch", return_value='{"errors":[{"message":"denied"}]}'):
+            with self.assertRaises(ValueError):
+                profile.collect_calendar("token", self.now)
 
     def test_language_bytes_and_transient_network_retry(self):
         with patch.object(profile, "fetch", side_effect=[
