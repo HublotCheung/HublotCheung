@@ -57,8 +57,8 @@ Lua                          17.0 KiB  ░░░░░░░░░░░░░�
 </picture>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="images/snake-dark.svg?v=6c55d1d61a0b">
-  <img src="images/snake-light.svg?v=30ebda20c594" alt="GitHub 贡献贪吃蛇动画" width="900">
+  <source media="(prefers-color-scheme: dark)" srcset="images/snake-dark.svg?v=9728a4e62a55">
+  <img src="images/snake-light.svg?v=b9fc65f4552d" alt="GitHub 贡献贪吃蛇动画" width="900">
 </picture>
 
 ---
