@@ -6,18 +6,26 @@ from collections import Counter
 from datetime import datetime, timedelta, timezone
 from html import escape
 from html.parser import HTMLParser
+import hashlib
 import json
 import math
 import os
 from pathlib import Path
 import re
+import time
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
+from urllib.error import URLError
 
 ROOT = Path(__file__).resolve().parents[1]
 USER = "HublotCheung"
 # Explicitly requested by the profile owner; attribution is not authorship.
 EXTRA_PROJECTS = {"HublotCheung/agile-sofl-toolchain": "JaredYe04"}
+PROJECT_LABELS = {
+    "steel-frontier": "Steel Frontier · 钢铁前线",
+    "iron-veil": "IRON VEIL",
+    "cinderwake": "CINDERWAKE · 烬醒",
+}
 COLORS = ["#3b82f6", "#14b8a6", "#f59e0b", "#a78bfa", "#f472b6", "#94a3b8"]
 THEMES = {
     "light": ("#ffffff", "#1f2937", "#64748b", "#e2e8f0"),
@@ -26,11 +34,23 @@ THEMES = {
 
 
 def fetch(url, token=None):
-    headers = {"User-Agent": f"{USER}-profile", "Accept-Language": "en"}
-    if token:
+    headers = {
+        "User-Agent": f"{USER}-profile", "Accept-Language": "en",
+        "Cache-Control": "no-cache",
+    }
+    if token and url.startswith("https://api.github.com/"):
         headers.update(Authorization=f"Bearer {token}", Accept="application/vnd.github+json")
-    with urlopen(Request(url, headers=headers), timeout=45) as response:
-        return response.read().decode("utf-8")
+    for attempt in range(3):
+        try:
+            with urlopen(Request(url, headers=headers), timeout=30) as response:
+                return response.read().decode("utf-8")
+        except HTTPError as error:
+            if error.code not in (429, 500, 502, 503, 504) or attempt == 2:
+                raise
+        except (URLError, TimeoutError):
+            if attempt == 2:
+                raise
+        time.sleep(attempt + 1)
 
 
 class CalendarParser(HTMLParser):
@@ -208,13 +228,33 @@ def trend_chart(days, theme):
     return svg(width, height, theme, "过去三十天 GitHub 贡献趋势", body)
 
 
-def picture(stem, alt, width):
+def picture(stem, alt, width, versions):
     return (
         '<picture>\n'
-        f'  <source media="(prefers-color-scheme: dark)" srcset="images/{stem}-dark.svg">\n'
-        f'  <img src="images/{stem}-light.svg" alt="{alt}" width="{width}">\n'
+        f'  <source media="(prefers-color-scheme: dark)" srcset="images/{stem}-dark.svg?v={versions[stem+"-dark.svg"]}">\n'
+        f'  <img src="images/{stem}-light.svg?v={versions[stem+"-light.svg"]}" alt="{alt}" width="{width}">\n'
         '</picture>'
     )
+
+
+def project_intro(projects):
+    links = []
+    for repo in sorted(projects, key=lambda r: r["name"].lower()):
+        if repo["full_name"].lower().split("/")[0] != USER.lower():
+            continue
+        name = PROJECT_LABELS.get(repo["name"], repo["name"])
+        name = escape(name).replace("[", "&#91;").replace("]", "&#93;")
+        links.append(f'[{name}](https://github.com/{repo["full_name"]})')
+    if not links:
+        return "在小项目中练习交互、琢磨规则，也慢慢积累自己的开发经验。"
+    return "在 " + "、".join(links) + " 中，\n练习交互、琢磨规则，也慢慢积累自己的开发经验。"
+
+
+def replace_section(original, name, body):
+    start, end = f"<!-- {name}:START -->", f"<!-- {name}:END -->"
+    if original.count(start) != 1 or original.count(end) != 1 or original.index(start) > original.index(end):
+        raise ValueError(f"README must contain exactly one ordered {name} marker pair.")
+    return original.split(start)[0] + start + "\n" + body.rstrip() + "\n" + end + original.split(end)[1]
 
 
 def generate(public, projects, unavailable, languages, calendar, now):
@@ -225,6 +265,15 @@ def generate(public, projects, unavailable, languages, calendar, now):
     if missing:
         raise ValueError(f"Missing calendar dates: {sorted(missing)}; refusing to replace them with zero.")
     days = {day: calendar[day] for day in dates}
+    rendered = {}
+    for theme in THEMES:
+        rendered[f"languages-{theme}.svg"] = language_chart(languages, theme)
+        rendered[f"contributions-{theme}.svg"] = trend_chart(days, theme)
+    versions = {name: hashlib.sha256(content.encode()).hexdigest()[:12] for name, content in rendered.items()}
+    for theme in THEMES:
+        path = ROOT / f"images/snake-{theme}.svg"
+        if path.exists():
+            versions[path.name] = hashlib.sha256(path.read_bytes()).hexdigest()[:12]
     week = list(days.values())[-7:]
     updated = now.astimezone(timezone(timedelta(hours=8))).strftime("%Y年%m月%d日 %H:%M (UTC+8)")
     total_bytes = sum(languages.values())
@@ -259,7 +308,7 @@ def generate(public, projects, unavailable, languages, calendar, now):
 {language_text}
 ```
 
-{picture("languages", "可采集项目的语言代码字节分布", 600)}
+{picture("languages", "可采集项目的语言代码字节分布", 600, versions)}
 
 ### 📊 **主页浏览量**
 
@@ -267,31 +316,49 @@ def generate(public, projects, unavailable, languages, calendar, now):
 
 📈 **过去 30 天贡献趋势**
 
-{picture("contributions", "过去三十天 GitHub 贡献趋势", 900)}
+{picture("contributions", "过去三十天 GitHub 贡献趋势", 900, versions)}
 """
     if (ROOT / "images/snake-light.svg").exists() and (ROOT / "images/snake-dark.svg").exists():
-        block += f'\n{picture("snake", "GitHub 贡献贪吃蛇动画", 900)}\n'
+        block += f'\n{picture("snake", "GitHub 贡献贪吃蛇动画", 900, versions)}\n'
     block += f"\n---\n\n**最后更新**：{updated}\n"
     readme_path = ROOT / "README.md"
     original = readme_path.read_text(encoding="utf-8")
-    start, end = "<!-- PROFILE:START -->", "<!-- PROFILE:END -->"
-    if original.count(start) != 1 or original.count(end) != 1 or original.index(start) > original.index(end):
-        raise ValueError("README must contain exactly one ordered PROFILE marker pair.")
-    result = original.split(start)[0] + start + "\n" + block + end + original.split(end)[1]
+    result = replace_section(original, "PROJECTS", project_intro(projects))
+    result = replace_section(result, "PROFILE", block)
+    snapshot = {
+        "updated_at": now.astimezone(timezone.utc).isoformat(),
+        "public_repositories": len(public),
+        "project_count": project_count,
+        "readable_projects": [
+            {"name": repo["full_name"], "pushed_at": repo.get("pushed_at")}
+            for repo in sorted(projects, key=lambda r: r["full_name"])
+        ],
+        "unavailable_project_count": len(unavailable),
+        "language_bytes": dict(sorted(languages.items())),
+        "contributions": days,
+        "image_versions": versions,
+    }
     assets = ROOT / "images"
     assets.mkdir(exist_ok=True)
-    rendered = {}
-    for theme in THEMES:
-        rendered[f"languages-{theme}.svg"] = language_chart(languages, theme)
-        rendered[f"contributions-{theme}.svg"] = trend_chart(days, theme)
     for name, content in rendered.items():
         (assets / name).write_text(content, encoding="utf-8")
+    data_path = ROOT / "data/profile.json"
+    data_path.parent.mkdir(exist_ok=True)
+    data_path.write_text(json.dumps(snapshot, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     readme_path.write_text(result, encoding="utf-8")
     print(
         f"Updated profile: {len(public)} public repositories; "
         f"{len(projects)}/{project_count} readable projects; "
         f"{total_bytes} language bytes; {sum(week)} contributions over 7 days."
     )
+    if os.environ.get("GITHUB_STEP_SUMMARY"):
+        with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
+            summary.write(
+                f"### Profile snapshot\n\nUpdated: {snapshot['updated_at']}\n\n"
+                f"Public repositories: {len(public)} · Readable projects: {len(projects)} "
+                f"· Total projects: {project_count}\n\n"
+                + "\n".join(f"- `{repo['full_name']}`" for repo in projects) + "\n"
+            )
 
 
 def main():
