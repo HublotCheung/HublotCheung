@@ -1,0 +1,12 @@
+{
+  "name": "hublot-profile-events",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "deploy": "XDG_CONFIG_HOME=\"$PWD/.wrangler/config-home\" WRANGLER_LOG_PATH=\"$PWD/.wrangler/logs\" WRANGLER_SEND_METRICS=false wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}

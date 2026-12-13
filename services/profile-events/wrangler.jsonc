@@ -1,0 +1,33 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "hublot-profile-events",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "triggers": { "crons": ["*/5 * * * *"] },
+  "account_id": "6e3d183f9828aef7bac5533902dc3be2",
+  "vars": {
+    "PROFILE_OWNER": "HublotCheung",
+    "PROFILE_REPOSITORY": "HublotCheung",
+    "PROFILE_REPOSITORY_ID": "1480150809",
+    "PROFILE_WORKFLOW": "update-profile.yml"
+  },
+  "kv_namespaces": [
+    { "binding": "CONFIG", "id": "4724d1803289466f92faad2e9335d2b7" }
+  ],
+  "queues": {
+    "producers": [
+      { "binding": "EVENTS", "queue": "hublot-profile-events" }
+    ],
+    "consumers": [
+      {
+        "queue": "hublot-profile-events",
+        "max_batch_size": 10,
+        "max_batch_timeout": 5,
+        "max_retries": 5,
+        "dead_letter_queue": "hublot-profile-events-failed"
+      }
+    ]
+  }
+}
