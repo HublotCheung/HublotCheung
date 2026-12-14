@@ -17,8 +17,8 @@
 ### 📊 **过去七天我的开发活动**
 
 ```text
-📝 2026-12-07 — 2026-12-13 · UTC
-🌱 贡献次数           39 次
+📝 2026-12-08 — 2026-12-14 · UTC
+🌱 贡献次数           41 次
 📅 活跃天数           5 / 7 天
 
 📦 当前仓库与项目快照
@@ -33,17 +33,17 @@
 
 ```text
 💬 当前项目语言 · 代码体积 / 占比
-JavaScript                    3.9 MiB  ██████████░░░░░░░░░░  50.12%
-TypeScript                    2.8 MiB  ███████░░░░░░░░░░░░░  36.60%
-Vue                         798.1 KiB  ██░░░░░░░░░░░░░░░░░░  10.05%
-CSS                         180.8 KiB  ░░░░░░░░░░░░░░░░░░░░   2.28%
+JavaScript                    3.9 MiB  ██████████░░░░░░░░░░  49.61%
+TypeScript                    2.9 MiB  ███████░░░░░░░░░░░░░  36.84%
+Vue                         831.1 KiB  ██░░░░░░░░░░░░░░░░░░  10.35%
+CSS                         180.8 KiB  ░░░░░░░░░░░░░░░░░░░░   2.25%
 HTML                         44.7 KiB  ░░░░░░░░░░░░░░░░░░░░   0.56%
-其他语言                         31.5 KiB  ░░░░░░░░░░░░░░░░░░░░   0.40%
+其他语言                         31.5 KiB  ░░░░░░░░░░░░░░░░░░░░   0.39%
 ```
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="images/languages-dark.svg?v=5d444d19c29d">
-  <img src="images/languages-light.svg?v=8673fdfe35ee" alt="全部项目的语言代码字节分布" width="600">
+  <source media="(prefers-color-scheme: dark)" srcset="images/languages-dark.svg?v=175af2d334b4">
+  <img src="images/languages-light.svg?v=da488c3f2118" alt="全部项目的语言代码字节分布" width="600">
 </picture>
 
 ### 📊 **主页浏览量**
@@ -53,16 +53,16 @@ HTML                         44.7 KiB  ░░░░░░░░░░░░░�
 📈 **过去 30 天贡献趋势**
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="images/contributions-dark.svg?v=ef774d83b12b">
-  <img src="images/contributions-light.svg?v=bd8610655156" alt="过去三十天 GitHub 贡献趋势" width="900">
+  <source media="(prefers-color-scheme: dark)" srcset="images/contributions-dark.svg?v=15aced1f50c6">
+  <img src="images/contributions-light.svg?v=fa60ea47628a" alt="过去三十天 GitHub 贡献趋势" width="900">
 </picture>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="images/snake-dark.svg?v=01149d947f4f">
-  <img src="images/snake-light.svg?v=9c201484ae08" alt="GitHub 贡献贪吃蛇动画" width="900">
+  <source media="(prefers-color-scheme: dark)" srcset="images/snake-dark.svg?v=495f5634a8bf">
+  <img src="images/snake-light.svg?v=f77633ae12bb" alt="GitHub 贡献贪吃蛇动画" width="900">
 </picture>
 
 ---
 
-**最后更新**：2026年12月14日 00:20 (UTC+8)
+**最后更新**：2026年12月14日 11:29 (UTC+8)
 <!-- PROFILE:END -->
