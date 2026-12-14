@@ -26,24 +26,24 @@
 📦 公开仓库           4 个
 🔒 私有仓库           1 个
 🔎 统计项目           4 个
-💾 可读代码体积       7.8 MiB
+💾 可读代码体积       7.9 MiB
 ```
 
 ### 📊 **编程语言占比**
 
 ```text
 💬 当前项目语言 · 代码体积 / 占比
-JavaScript                    3.9 MiB  ██████████░░░░░░░░░░  49.61%
-TypeScript                    2.9 MiB  ███████░░░░░░░░░░░░░  36.84%
-Vue                         831.1 KiB  ██░░░░░░░░░░░░░░░░░░  10.35%
+JavaScript                    3.9 MiB  ██████████░░░░░░░░░░  49.66%
+TypeScript                    2.9 MiB  ███████░░░░░░░░░░░░░  36.81%
+Vue                         831.1 KiB  ██░░░░░░░░░░░░░░░░░░  10.33%
 CSS                         180.8 KiB  ░░░░░░░░░░░░░░░░░░░░   2.25%
 HTML                         44.7 KiB  ░░░░░░░░░░░░░░░░░░░░   0.56%
 其他语言                         31.5 KiB  ░░░░░░░░░░░░░░░░░░░░   0.39%
 ```
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="images/languages-dark.svg?v=175af2d334b4">
-  <img src="images/languages-light.svg?v=da488c3f2118" alt="全部项目的语言代码字节分布" width="600">
+  <source media="(prefers-color-scheme: dark)" srcset="images/languages-dark.svg?v=ebed7244759f">
+  <img src="images/languages-light.svg?v=d8dee5fdfab2" alt="全部项目的语言代码字节分布" width="600">
 </picture>
 
 ### 📊 **主页浏览量**
@@ -64,5 +64,5 @@ HTML                         44.7 KiB  ░░░░░░░░░░░░░�
 
 ---
 
-**最后更新**：2026年12月14日 11:30 (UTC+8)
+**最后更新**：2026年12月14日 13:45 (UTC+8)
 <!-- PROFILE:END -->
