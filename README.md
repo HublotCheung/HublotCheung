@@ -18,7 +18,7 @@
 
 ```text
 📝 2026-12-12 — 2026-12-18 · UTC
-🌱 贡献次数           85 次
+🌱 贡献次数           87 次
 📅 活跃天数           6 / 7 天
 
 📦 当前仓库与项目快照
@@ -33,17 +33,17 @@
 
 ```text
 💬 当前项目语言 · 代码体积 / 占比
-JavaScript                    4.1 MiB  ██████████░░░░░░░░░░  49.07%
-TypeScript                    3.2 MiB  ████████░░░░░░░░░░░░  38.04%
-Vue                         831.1 KiB  ██░░░░░░░░░░░░░░░░░░   9.70%
-CSS                         190.1 KiB  ░░░░░░░░░░░░░░░░░░░░   2.22%
+JavaScript                    4.1 MiB  ██████████░░░░░░░░░░  49.10%
+TypeScript                    3.2 MiB  ████████░░░░░░░░░░░░  38.02%
+Vue                         831.1 KiB  ██░░░░░░░░░░░░░░░░░░   9.68%
+CSS                         190.9 KiB  ░░░░░░░░░░░░░░░░░░░░   2.22%
 HTML                         44.7 KiB  ░░░░░░░░░░░░░░░░░░░░   0.52%
 其他语言                         38.9 KiB  ░░░░░░░░░░░░░░░░░░░░   0.45%
 ```
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="images/languages-dark.svg?v=98928b74b211">
-  <img src="images/languages-light.svg?v=1cc8b4c777e7" alt="全部项目的语言代码字节分布" width="600">
+  <source media="(prefers-color-scheme: dark)" srcset="images/languages-dark.svg?v=f294d900670a">
+  <img src="images/languages-light.svg?v=ba3113fea3cc" alt="全部项目的语言代码字节分布" width="600">
 </picture>
 
 ### 📊 **主页浏览量**
@@ -53,8 +53,8 @@ HTML                         44.7 KiB  ░░░░░░░░░░░░░�
 📈 **过去 30 天贡献趋势**
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="images/contributions-dark.svg?v=38dd235c546d">
-  <img src="images/contributions-light.svg?v=fe0dbf1b81c7" alt="过去三十天 GitHub 贡献趋势" width="900">
+  <source media="(prefers-color-scheme: dark)" srcset="images/contributions-dark.svg?v=a4f95e714f24">
+  <img src="images/contributions-light.svg?v=d2ad47c905d3" alt="过去三十天 GitHub 贡献趋势" width="900">
 </picture>
 
 <picture>
@@ -64,5 +64,5 @@ HTML                         44.7 KiB  ░░░░░░░░░░░░░�
 
 ---
 
-**最后更新**：2026年12月18日 10:27 (UTC+8)
+**最后更新**：2026年12月18日 14:36 (UTC+8)
 <!-- PROFILE:END -->
