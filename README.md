@@ -33,17 +33,17 @@
 
 ```text
 💬 当前项目语言 · 代码体积 / 占比
-JavaScript                    4.1 MiB  █████████░░░░░░░░░░░  44.47%
-TypeScript                    4.0 MiB  █████████░░░░░░░░░░░  42.94%
-Vue                         831.1 KiB  ██░░░░░░░░░░░░░░░░░░   8.74%
-CSS                         276.7 KiB  █░░░░░░░░░░░░░░░░░░░   2.91%
+JavaScript                    4.1 MiB  █████████░░░░░░░░░░░  44.24%
+TypeScript                    4.0 MiB  █████████░░░░░░░░░░░  43.22%
+Vue                         831.1 KiB  ██░░░░░░░░░░░░░░░░░░   8.69%
+CSS                         277.5 KiB  █░░░░░░░░░░░░░░░░░░░   2.90%
 HTML                         46.5 KiB  ░░░░░░░░░░░░░░░░░░░░   0.49%
 其他语言                         43.7 KiB  ░░░░░░░░░░░░░░░░░░░░   0.46%
 ```
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="images/languages-dark.svg?v=70521b4ff285">
-  <img src="images/languages-light.svg?v=ef7989215811" alt="全部项目的语言代码字节分布" width="600">
+  <source media="(prefers-color-scheme: dark)" srcset="images/languages-dark.svg?v=6dbd216ad905">
+  <img src="images/languages-light.svg?v=4523f0bcca71" alt="全部项目的语言代码字节分布" width="600">
 </picture>
 
 ### 📊 **主页浏览量**
@@ -64,5 +64,5 @@ HTML                         46.5 KiB  ░░░░░░░░░░░░░�
 
 ---
 
-**最后更新**：2026年12月19日 02:48 (UTC+8)
+**最后更新**：2026年12月19日 06:29 (UTC+8)
 <!-- PROFILE:END -->
