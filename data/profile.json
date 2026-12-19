@@ -1,9 +1,9 @@
 {
-  "updated_at": "2026-12-19T06:56:00.996607+00:00",
+  "updated_at": "2026-12-19T08:22:35.479521+00:00",
   "public_repositories": 5,
-  "total_repositories": 7,
-  "private_repositories": 2,
-  "project_count": 6,
+  "total_repositories": 6,
+  "private_repositories": 1,
+  "project_count": 5,
   "readable_projects": [
     {
       "name": "HublotCheung/cinderwake",
@@ -22,20 +22,19 @@
       "pushed_at": "2026-12-13T15:31:23Z"
     }
   ],
-  "private_project_count": 2,
+  "private_project_count": 1,
   "unavailable_project_count": 0,
   "language_bytes": {
-    "Batchfile": 946,
-    "CSS": 295767,
+    "CSS": 281706,
     "Dockerfile": 1385,
-    "HTML": 48249,
-    "JavaScript": 4378397,
+    "HTML": 30863,
+    "JavaScript": 1725661,
     "Lua": 17458,
+    "NSIS": 893,
     "Python": 31502,
     "Rust": 365,
-    "Shell": 303,
-    "TypeScript": 4559477,
-    "Vue": 851058
+    "Shell": 2541,
+    "TypeScript": 1978903
   },
   "contributions": {
     "2026-11-20": 0,
@@ -70,9 +69,9 @@
     "2026-12-19": 8
   },
   "image_versions": {
-    "languages-light.svg": "91bbaf2897a8",
+    "languages-light.svg": "507445e93390",
     "contributions-light.svg": "3a9936bb7f55",
-    "languages-dark.svg": "4ab301fbc172",
+    "languages-dark.svg": "5ee60b7e3477",
     "contributions-dark.svg": "4025733a9587",
     "snake-light.svg": "7a3ab4bb098e",
     "snake-dark.svg": "ce1620af7442"
