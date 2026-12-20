@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-20T11:48:38.332260+00:00",
+  "updated_at": "2026-12-20T14:46:39.269992+00:00",
   "public_repositories": 5,
   "total_repositories": 7,
   "private_repositories": 2,
@@ -28,15 +28,15 @@
     "Batchfile": 1153,
     "CSS": 296459,
     "Dockerfile": 1385,
-    "HTML": 48249,
-    "JavaScript": 4628941,
+    "HTML": 47858,
+    "JavaScript": 3918765,
     "Lua": 17458,
     "NSIS": 893,
     "Python": 31502,
     "Rust": 365,
     "Shell": 2541,
-    "TypeScript": 5208939,
-    "Vue": 934209
+    "TypeScript": 5360938,
+    "Vue": 979327
   },
   "contributions": {
     "2026-11-21": 0,
@@ -71,9 +71,9 @@
     "2026-12-20": 0
   },
   "image_versions": {
-    "languages-light.svg": "47b8af8d681f",
+    "languages-light.svg": "b8b0c50eb3a1",
     "contributions-light.svg": "fbaaa59bc246",
-    "languages-dark.svg": "75a3e3ccd196",
+    "languages-dark.svg": "7651beeb98fd",
     "contributions-dark.svg": "4e7ac2f75054",
     "snake-light.svg": "aade1779b6d2",
     "snake-dark.svg": "a2615ba1e6cf"
