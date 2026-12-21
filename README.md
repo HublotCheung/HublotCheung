@@ -17,9 +17,9 @@
 ### 📊 **过去七天我的开发活动**
 
 ```text
-📝 2026-12-14 — 2026-12-20 · UTC
-🌱 贡献次数           90 次
-📅 活跃天数           6 / 7 天
+📝 2026-12-15 — 2026-12-21 · UTC
+🌱 贡献次数           44 次
+📅 活跃天数           5 / 7 天
 
 📦 当前仓库与项目快照
 📦 全部仓库           7 个
@@ -53,16 +53,16 @@ HTML                         46.7 KiB  ░░░░░░░░░░░░░�
 📈 **过去 30 天贡献趋势**
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="images/contributions-dark.svg?v=4e7ac2f75054">
-  <img src="images/contributions-light.svg?v=fbaaa59bc246" alt="过去三十天 GitHub 贡献趋势" width="900">
+  <source media="(prefers-color-scheme: dark)" srcset="images/contributions-dark.svg?v=f612c36fb50b">
+  <img src="images/contributions-light.svg?v=156f5293eec3" alt="过去三十天 GitHub 贡献趋势" width="900">
 </picture>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="images/snake-dark.svg?v=a2615ba1e6cf">
-  <img src="images/snake-light.svg?v=aade1779b6d2" alt="GitHub 贡献贪吃蛇动画" width="900">
+  <source media="(prefers-color-scheme: dark)" srcset="images/snake-dark.svg?v=e6a05aeea3e9">
+  <img src="images/snake-light.svg?v=70fd9414c00b" alt="GitHub 贡献贪吃蛇动画" width="900">
 </picture>
 
 ---
 
-**最后更新**：2026年12月21日 06:16 (UTC+8)
+**最后更新**：2026年12月21日 09:21 (UTC+8)
 <!-- PROFILE:END -->
