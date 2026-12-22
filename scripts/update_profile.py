@@ -520,9 +520,9 @@ def motion_point(stops, phase):
     return stops[-1][1]
 
 
-def particle_effects(source):
-    """Emit at sampled world positions; each spark has its own velocity and lifetime."""
-    stops, duration = snake_motion(source)
+def particle_effects(source, trail=None):
+    """Release traveling sparks from the trailing edge of the last visible cell."""
+    stops, duration = snake_tail_motion(source) if trail is None else trail
     if not stops:
         return '<g id="snake-particles"/>'
     rng = random.Random(7426)
@@ -531,13 +531,21 @@ def particle_effects(source):
     for i in range(count):
         birth = i / count
         x, y = motion_point(stops, birth)
+        prev = motion_point(stops, max(0, birth-.002/duration))
+        dx, dy = x-prev[0], y-prev[1]
+        dist = math.hypot(dx, dy)
+        if dist < 1e-6 or dist > 6.5:
+            continue  # No new trail at rest, during reset, or when the tail index changes.
+        tx, ty = dx/dist, dy/dist
+        x, y = x-6.5*tx, y-6.5*ty
         start = birth * 100
         before = max(0, start - .001)
         for j in range(5):
             name = f"spark{i}_{j}"
-            angle = rng.uniform(0, math.tau)
-            speed = rng.uniform(18, 66)
-            vx, vy = math.cos(angle) * speed, math.sin(angle) * speed
+            angle = rng.uniform(-1.05, 1.05)
+            speed = rng.uniform(14, 48)
+            back, side = math.cos(angle)*speed, math.sin(angle)*speed
+            vx, vy = -tx*back-ty*side, -ty*back+tx*side
             lifetime = min(rng.uniform(1.0, 1.6), duration * (1 - birth))
             middle = (birth + lifetime * .3 / duration) * 100
             death = (birth + lifetime / duration) * 100
@@ -619,7 +627,36 @@ def snake_steps(source):
     return steps, duration
 
 
-def snake_body_layers(source):
+def snake_history(source, steps):
+    # Preserve upstream starting positions rather than stacking all cells on the head.
+    initial = [steps[0][1]]
+    for k in range(1, SNAKE_INITIAL):
+        stops, _ = snake_motion(source, k)
+        initial.append(stops[0][1] if stops else (initial[0][0]+16*k, initial[0][1]))
+    return list(reversed(initial[1:])) + [point for _, point in steps]
+
+
+def snake_tail_motion(source):
+    steps, duration = snake_steps(source)
+    if not steps:
+        return [], 0
+    history = snake_history(source, steps)
+    births = [t for t, _ in snake_food_events(source)]
+    # Include both sides of each growth transition. Otherwise interpolation starts
+    # following the new tail too early and cuts across corners between grid steps.
+    phases = sorted({t for t, _ in steps} | set(births) | {max(0,t-1e-7) for t in births})
+    tail, i = [], 0
+    for t in phases:
+        while i+2 < len(steps) and steps[i+1][0] <= t:
+            i += 1
+        eaten = sum(b <= t for b in births)
+        a, b = history[max(0,i-eaten)], history[max(0,i+1-eaten)]
+        w = (t-steps[i][0])/(steps[i+1][0]-steps[i][0])
+        tail.append((t, tuple(v+(u-v)*w for v,u in zip(a,b))))
+    return tail, duration
+
+
+def snake_body_layers(source, trail=None):
     """Three distinct starting cells; only real food events reveal new body cells."""
     steps, duration = snake_steps(source)
     if len(steps) < 2:
@@ -627,12 +664,7 @@ def snake_body_layers(source):
     events = snake_food_events(source)
     count = SNAKE_INITIAL + len(events)
     styles, marks = [], []
-    # Preserve upstream starting positions rather than stacking all cells on the head.
-    initial = [steps[0][1]]
-    for k in range(1, SNAKE_INITIAL):
-        stops, _ = snake_motion(source, k)
-        initial.append(stops[0][1] if stops else (initial[0][0]+16*k, initial[0][1]))
-    history = list(reversed(initial[1:])) + [point for _, point in steps]
+    history = snake_history(source, steps)
 
     def position(index, offset):
         index = max(0, index - offset + SNAKE_INITIAL - 1)
@@ -666,16 +698,15 @@ def snake_body_layers(source):
             f'animation:snake-body{k} {duration}s linear infinite{growth}"/>'
         )
     # Sample the actual growing tail's history, never a fixed maximum body length.
-    tail = []
-    for i, (phase, _) in enumerate(steps):
-        eaten = sum(phase >= birth for birth, _ in events)
-        tail.append((phase, position(i, SNAKE_INITIAL-1+eaten)))
+    tail, _ = snake_tail_motion(source) if trail is None else trail
     ghosts = []
     for j in range(SNAKE_GHOST):
         ghost_frames = []
-        for phase, _ in steps:
-            x, y = motion_point(tail, max(0, phase-(j+1)*.065/duration))
-            ghost_frames.append(f"{phase*100:.4f}%{{transform:translate({x:.2f}px,{y:.2f}px)}}")
+        delay = (j+1)*.045/duration
+        phases = sorted({0.,1.} | {t+delay for t, _ in tail if t+delay<1})
+        for phase in phases:
+            x, y = motion_point(tail, max(0, phase-delay))
+            ghost_frames.append(f"{phase*100:.7f}%{{transform:translate({x:.2f}px,{y:.2f}px)}}")
         styles.append(f"@keyframes snake-ghost{j}{{{''.join(ghost_frames)}}}")
         styles.append(f"@keyframes snake-fade{j}{{0%{{opacity:0}}"
                       f"2%,100%{{opacity:{.18/(j+1):.3f}}}}}")
@@ -724,9 +755,10 @@ def skin_snake(source, days=None, mobile=False):
     raw = source
     for key, value in palette.items():
         source = re.sub(rf"(--{key}\s*:)[^;}}]+", rf"\g<1>{value}", source)
-    effects = particle_effects(source)
-    body_layer = snake_body_layers(source)
-    source = source.replace("</svg>", body_layer + effects + "</svg>")
+    trail = snake_tail_motion(source)
+    effects = particle_effects(source, trail)
+    body_layer = snake_body_layers(source, trail)
+    source = source.replace("</svg>", effects + body_layer + "</svg>")
     source = source.replace("</svg>", (
         f'<style>{".s{opacity:0;filter:none;stroke:none}" if body_layer else ""}.u{{height:3px;opacity:.38}}'
         '@media(prefers-reduced-motion:reduce){.s,.c,.u{animation:none!important}'

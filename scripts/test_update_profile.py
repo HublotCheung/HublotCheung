@@ -248,6 +248,35 @@ class ProfileTests(unittest.TestCase):
         self.assertEqual(len(empty.findall(f".//{ns}rect[@class='snake-cell']")), 2)
         self.assertEqual(len(empty.findall(f".//{ns}circle[@class='bite']")), 0)
 
+    def test_tail_emitter_uses_last_visible_cell_after_growth_and_turn(self):
+        source = self.snake_fixture(1).replace(
+            '100%{transform:translate(320px,0px)}',
+            '50%{transform:translate(160px,0px)}100%{transform:translate(160px,160px)}')
+        tail, duration = profile.snake_tail_motion(source)
+        self.assertEqual(profile.motion_point(tail, 0), (-24, 8))
+        # After the first bite, the tail is three cells behind the head, not two.
+        self.assertEqual(profile.motion_point(tail, .5), (120, 8))
+        self.assertEqual(profile.motion_point(tail, .65), (168, 8))
+        self.assertAlmostEqual(profile.motion_point(tail, .7)[1], 24)
+        fx = ElementTree.fromstring('<svg>'+profile.particle_effects(source)+'</svg>')
+        seen = set()
+        for group in fx.iter('g'):
+            spark = group.find("circle[@class='particle']")
+            if spark is None:
+                continue
+            t = float(spark.get('data-born'))/duration
+            x, y = map(float, group.get('transform')[10:-1].split())
+            cx, cy = profile.motion_point(tail, t)
+            if .25 < t < .64:
+                self.assertAlmostEqual(x, cx-6.5, delta=.02)
+                self.assertAlmostEqual(y, cy, delta=.02)
+                seen.add("right")
+            elif t > .68:
+                self.assertAlmostEqual(x, cx, delta=.02)
+                self.assertAlmostEqual(y, cy-6.5, delta=.02)
+                seen.add("down")
+        self.assertEqual(seen, {"right", "down"})
+
     def test_snake_preserves_body_width_tail_and_empty_traversal(self):
         source = (
             '<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">'
