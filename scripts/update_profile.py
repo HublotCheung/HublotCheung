@@ -24,10 +24,10 @@ PROJECT_LABELS = {
     "iron-veil": "IRON VEIL",
     "cinderwake": "CINDERWAKE · 烬醒",
 }
-COLORS = ["#3b82f6", "#14b8a6", "#f59e0b", "#a78bfa", "#f472b6", "#94a3b8"]
+COLORS = ["#32e6ed", "#ff59bc", "#aa92ff", "#e9dc75", "#79edbd", "#9caecc"]
 THEMES = {
-    "light": ("#ffffff", "#1f2937", "#64748b", "#e2e8f0"),
-    "dark": ("#0d1117", "#e6edf3", "#919bab", "#30363d"),
+    "light": ("#0b1020", "#eef4ff", "#a3b4ce", "#29334d"),
+    "dark": ("#0b1020", "#eef4ff", "#a3b4ce", "#29334d"),
 }
 
 
@@ -197,7 +197,9 @@ def svg(width, height, theme, title, body):
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" '
         f'viewBox="0 0 {width} {height}" role="img" aria-labelledby="title">'
         f'<title id="title">{escape(title)}</title>'
-        f'<rect x=".5" y=".5" width="{width-1}" height="{height-1}" rx="12" fill="{bg}" stroke="{border}"/>'
+        f'<rect x=".5" y=".5" width="{width-1}" height="{height-1}" rx="8" fill="{bg}" stroke="{border}"/>'
+        f'<path d="M 1 27 V 9 Q 1 1 9 1 H 108" fill="none" stroke="#32e6ed" stroke-width="2"/>'
+        f'<path d="M {width-108} {height-1} H {width-9} Q {width-1} {height-1} {width-1} {height-9} V {height-27}" fill="none" stroke="#ff59bc" stroke-width="2"/>'
         '<g font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,PingFang SC,Microsoft YaHei,sans-serif">'
         f'{body}</g></svg>\n'
     )
@@ -207,7 +209,7 @@ def language_chart(languages, theme):
     _, fg, muted, border = THEMES[theme]
     items = language_items(languages)
     total = sum(languages.values())
-    body = text(28, 35, "编程语言分布", fg, 18, 'font-weight="600"')
+    body = text(28, 35, "LANGUAGE MIX / 编程语言", fg, 18, 'font-weight="600"')
     body += text(28, 59, "全部项目 · GitHub Linguist 代码字节占比", muted, 12)
     body += f'<circle cx="138" cy="163" r="65" fill="none" stroke="{border}" stroke-width="25"/>'
     offset = 0
@@ -236,7 +238,7 @@ def trend_chart(days, theme):
     width, height = 900, 270
     peak = max(4, max(days.values(), default=0))
     peak = int(math.ceil(peak / 4) * 4)
-    body = text(28, 36, "过去 30 天贡献趋势", fg, 18, 'font-weight="600"')
+    body = text(28, 36, "ACTIVITY SIGNAL / 30 天贡献趋势", fg, 18, 'font-weight="600"')
     body += text(28, 59, "GitHub 贡献日历 · 包括提交、PR、Issue 等贡献", muted, 12)
     for i in range(5):
         y = 214 - i * 32
@@ -246,16 +248,45 @@ def trend_chart(days, theme):
     for i, (day, count) in enumerate(days.items()):
         x, y = 62 + i * (795 / 29), 214 - count / peak * 128
         points.append(f"{x:.2f},{y:.2f}")
-        body += f'<circle cx="{x:.2f}" cy="{y:.2f}" r="3.2" fill="#3b82f6"><title>{day}: {count}</title></circle>'
+        body += f'<circle cx="{x:.2f}" cy="{y:.2f}" r="3.2" fill="#32e6ed"><title>{day}: {count}</title></circle>'
         if i in (0, 7, 14, 21, 29):
             body += text(round(x, 2), 237, day[5:], muted, 11, 'text-anchor="middle"')
-    body += f'<polyline points="{" ".join(points)}" fill="none" stroke="#3b82f6" stroke-width="2.5" stroke-linejoin="round"/>'
+    body += f'<polyline points="{" ".join(points)}" fill="none" stroke="#32e6ed" stroke-width="2.5" stroke-linejoin="round"/>'
     return svg(width, height, theme, "过去三十天 GitHub 贡献趋势", body)
 
 
+def overview_chart(week, total, project_count, private_count, total_bytes, theme, mobile=False):
+    """将真实统计渲染成紧凑的霓虹面板。"""
+    _, fg, muted, border = THEMES[theme]
+    body = text(28, 35, "DEV LOG / 开发记录", fg, 18, 'font-weight="600"')
+    body += text(28, 59, "过去 7 天贡献 + 当前项目快照", muted, 12)
+    metrics = [
+        (str(sum(week)), "近七天贡献", f"{sum(v > 0 for v in week)} / 7 活跃天"),
+        (str(total), "全部仓库", f"{total-private_count} 公开 · {private_count} 私有"),
+        (str(project_count), "统计项目", "不含个人主页仓库"),
+        (byte_size(total_bytes), "可读代码体积", "GitHub Linguist"),
+    ]
+    for index, (value, label, note) in enumerate(metrics):
+        x = 28 + (index % 2 if mobile else index) * 220
+        y = (index // 2) * 130 if mobile else 0
+        if not mobile and index:
+            body += f'<path d="M {x-16} 82 V 179" stroke="{border}"/>'
+        body += text(x, y + 120, value, COLORS[index % 2], 32, 'font-weight="700"')
+        body += text(x, y + 150, label, fg, 14)
+        body += text(x, y + 174, note, muted, 12)
+    return svg(470 if mobile else 900, 335 if mobile else 206, theme, "开发活动与全部仓库统计", body)
+
+
 def picture(stem, alt, width, versions):
+    mobile = ""
+    if stem + "-mobile-dark.svg" in versions:
+        for theme in ("dark", "light"):
+            name = f"{stem}-mobile-{theme}.svg"
+            media = "(max-width: 600px)" + (" and (prefers-color-scheme: dark)" if theme == "dark" else "")
+            mobile += f'  <source media="{media}" srcset="images/{name}?v={versions[name]}">\n'
     return (
         '<picture>\n'
+        + mobile +
         f'  <source media="(prefers-color-scheme: dark)" srcset="images/{stem}-dark.svg?v={versions[stem+"-dark.svg"]}">\n'
         f'  <img src="images/{stem}-light.svg?v={versions[stem+"-light.svg"]}" alt="{alt}" width="{width}">\n'
         '</picture>'
@@ -273,7 +304,19 @@ def project_intro(projects):
         links.append(f'[{name}](https://github.com/{repo["full_name"]})')
     if not links:
         return "在小项目中练习交互、琢磨规则，也慢慢积累自己的开发经验。"
-    return "在 " + "、".join(links) + " 中，\n练习交互、琢磨规则，也慢慢积累自己的开发经验。"
+    intro = "在 " + "、".join(links) + " 中，\n练习交互、琢磨规则，也慢慢积累自己的开发经验。"
+    rows = []
+    games = {"cinderwake", "iron-veil", "steel-frontier"}
+    for repo in sorted(projects, key=lambda r: r["name"].lower()):
+        if (repo.get("private") or repo.get("fork") or repo.get("archived")
+                or repo["full_name"].lower().split("/")[0] != USER.lower()):
+            continue
+        name = escape(PROJECT_LABELS.get(repo["name"], repo["name"])).replace("|", "&#124;")
+        name = name.replace("[", "&#91;").replace("]", "&#93;")
+        source = f'https://github.com/{repo["full_name"]}'
+        play = f'[点击即玩 ↗](https://hublotcheung.github.io/{repo["name"]}/)' if repo["name"] in games else "探索小项目"
+        rows.append(f"| **[{name}]({source})** | {play} | [查看源码]({source}) |")
+    return intro + "\n\n| PROJECT / 项目 | PLAY / 探索 | CODE / 源码 |\n| :--- | :--- | :--- |\n" + "\n".join(rows)
 
 
 def replace_section(original, name, body):
@@ -308,6 +351,13 @@ def generate(public, projects, unavailable, languages, calendar, now, all_reposi
         bool(r.get("private")) for r in projects
     )
     private_count = total_repositories - len(public)
+    for theme in THEMES:
+        name = f"overview-{theme}.svg"
+        rendered[name] = overview_chart(week, total_repositories, project_count, private_count, total_bytes, theme)
+        versions[name] = hashlib.sha256(rendered[name].encode()).hexdigest()[:12]
+        mobile_name = f"overview-mobile-{theme}.svg"
+        rendered[mobile_name] = overview_chart(week, total_repositories, project_count, private_count, total_bytes, theme, mobile=True)
+        versions[mobile_name] = hashlib.sha256(rendered[mobile_name].encode()).hexdigest()[:12]
     language_rows = []
     for name, amount in language_items(languages):
         label = name.replace("\n", " ").replace("\r", " ").replace("`", "")[:24]
@@ -317,7 +367,12 @@ def generate(public, projects, unavailable, languages, calendar, now, all_reposi
             f'{"█" * filled}{"░" * (20 - filled)}  {amount / total_bytes:6.2%}'
         )
     language_text = "\n".join(language_rows) or "暂无 GitHub 可识别的语言数据。"
-    block = f"""### 📊 **过去七天我的开发活动**
+    block = f"""## `02` / DEV LOG · 开发记录
+
+{picture("overview", f"过去七天贡献 {sum(week)} 次，活跃 {sum(v > 0 for v in week)} 天；{total_repositories} 个仓库，{private_count} 个私有；{project_count} 个项目；代码 {byte_size(total_bytes)}", 900, versions)}
+
+<details>
+<summary>读取完整统计 / Read the numbers</summary>
 
 ```text
 📝 {dates[-7]} — {dates[-1]} · UTC
@@ -332,26 +387,43 @@ def generate(public, projects, unavailable, languages, calendar, now, all_reposi
 💾 可读代码体积       {byte_size(total_bytes)}
 ```
 
-### 📊 **编程语言占比**
+</details>
+
+### LANGUAGE MIX · 编程语言
+
+{picture("languages", "全部项目的语言代码字节分布", 600, versions)}
+
+<details>
+<summary>各语言代码体积与占比 / Language details</summary>
 
 ```text
 💬 当前项目语言 · 代码体积 / 占比
 {language_text}
 ```
 
-{picture("languages", "全部项目的语言代码字节分布", 600, versions)}
+</details>
 
-### 📊 **主页浏览量**
-
-![Profile Views](https://komarev.com/ghpvc/?username={USER}&style=flat&color=blue)
-
-📈 **过去 30 天贡献趋势**
+### ACTIVITY SIGNAL · 贡献趋势
 
 {picture("contributions", "过去三十天 GitHub 贡献趋势", 900, versions)}
 """
     if (ROOT / "images/snake-light.svg").exists() and (ROOT / "images/snake-dark.svg").exists():
         block += f'\n{picture("snake", "GitHub 贡献贪吃蛇动画", 900, versions)}\n'
-    block += f"\n---\n\n**最后更新**：{updated}\n"
+    block += f"""
+## `03` / OPEN CHANNEL · 一起交流
+
+欢迎小伙伴们一起互相交流学习。试玩、翻翻源码，也欢迎在项目里留下想法。
+
+**[逛逛我的项目 →](https://github.com/{USER}?tab=repositories)** · **[打个招呼 →](https://github.com/{USER}/{USER}/issues)**
+
+![Profile Views](https://komarev.com/ghpvc/?username={USER}&style=flat-square&color=bd3388&label=PROFILE+VIEWS)
+
+> **A little slow, a little fast.**
+
+---
+
+**最后更新**：{updated}
+"""
     readme_path = ROOT / "README.md"
     original = readme_path.read_text(encoding="utf-8")
     result = replace_section(original, "PROJECTS", project_intro(projects))

@@ -71,11 +71,15 @@
     "2026-12-22": 0
   },
   "image_versions": {
-    "languages-light.svg": "b8b0c50eb3a1",
-    "contributions-light.svg": "8696b831bd1d",
-    "languages-dark.svg": "7651beeb98fd",
-    "contributions-dark.svg": "8e2829b5ec39",
+    "languages-light.svg": "e9c742566fcf",
+    "contributions-light.svg": "b56e21041029",
+    "languages-dark.svg": "e9c742566fcf",
+    "contributions-dark.svg": "b56e21041029",
     "snake-light.svg": "ba8546a4e6cf",
-    "snake-dark.svg": "393721908344"
+    "snake-dark.svg": "393721908344",
+    "overview-light.svg": "6f43bc00f030",
+    "overview-mobile-light.svg": "855b70461e84",
+    "overview-dark.svg": "6f43bc00f030",
+    "overview-mobile-dark.svg": "855b70461e84"
   }
 }

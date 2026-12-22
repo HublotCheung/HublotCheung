@@ -88,6 +88,25 @@ class ProfileTests(unittest.TestCase):
             self.generate([], {})
         self.assertEqual(files(), before)
 
+    def test_neon_layout_survives_refresh_and_keeps_identity(self):
+        intro = "你好，我是 Hublot，一名软件开发初学者。\nA little slow, a little fast.\n"
+        (self.root / "README.md").write_text(intro + self.original)
+        result = self.generate([self.repo("cinderwake"), self.repo("future-tool")],
+                               {"TypeScript": 80, "JavaScript": 20})
+        self.assertTrue(result.startswith(intro))
+        self.assertIn("https://hublotcheung.github.io/cinderwake/", result)
+        self.assertIn("https://github.com/HublotCheung/future-tool", result)
+        self.assertNotIn("https://hublotcheung.github.io/future-tool/", result)
+        self.assertIn("DEV LOG", result)
+        self.assertIn("OPEN CHANNEL", result)
+        for theme in profile.THEMES:
+            image = self.root / f"images/overview-{theme}.svg"
+            ElementTree.fromstring(image.read_text())
+            self.assertIn("#32e6ed", image.read_text())
+        again = self.generate([self.repo("cinderwake")], {})
+        self.assertNotIn("future-tool", again)
+        self.assertTrue(again.startswith(intro))
+
     def test_all_private_fork_and_archived_projects_are_collected(self):
         repos = [self.repo("steel-frontier"), dict(self.repo("hidden"), private=True)]
         repos += [dict(self.repo("forked"), fork=True), dict(self.repo("old"), archived=True)]
