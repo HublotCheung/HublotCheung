@@ -583,7 +583,7 @@ SNAKE_INITIAL = 3
 SNAKE_GHOST = 4
 
 
-def snake_food_events(source):
+def snake_food_events(source, with_level=False):
     """One event per colored contribution cell when its fill becomes empty."""
     try:
         root = ElementTree.fromstring(source)
@@ -605,7 +605,9 @@ def snake_food_events(source):
             for selectors in re.findall(r"([\d.% ,]+)\{fill:var\(--ce\)\}", match[1]):
                 times.extend(float(value) / 100 for value in re.findall(r"([\d.]+)%", selectors))
             if times:
-                events.append((min(times), (float(cell.get("x", 0))+6, float(cell.get("y", 0))+6)))
+                event = (min(times), (float(cell.get("x", 0))+6, float(cell.get("y", 0))+6))
+                level = re.search(r"fill:var\(--c([1-4])\)", match[1])
+                events.append((*event, int(level[1]) if level else 1) if with_level else event)
                 break
     return sorted(events)
 
@@ -661,7 +663,8 @@ def snake_body_layers(source, trail=None):
     steps, duration = snake_steps(source)
     if len(steps) < 2:
         return ""
-    events = snake_food_events(source)
+    meals = snake_food_events(source, with_level=True)
+    events = [(t, point) for t, point, _ in meals]
     count = SNAKE_INITIAL + len(events)
     styles, marks = [], []
     history = snake_history(source, steps)
@@ -677,6 +680,49 @@ def snake_body_layers(source, trail=None):
             for i, step in enumerate(steps)
         )
 
+    # Rotate the face inside its moving carrier; travel and local acting never
+    # compete for the same SVG transform. Keep the last direction while idle.
+    def keyframes(name, values):
+        styles.append('@keyframes '+name+'{'+''.join(
+            f'{t*100:.6f}%{{{v}}}' for t,v in sorted(values.items()))+'}')
+
+    facing = {}
+    last = None
+    for (phase, (x,y)), (_, (u,v)) in zip(steps, steps[1:]):
+        if (x,y) != (u,v):
+            angle = round(math.degrees(math.atan2(v-y, u-x)))
+            if last != angle:
+                facing[phase] = f'transform:rotate({angle}deg)'
+                last = angle
+    facing.setdefault(0, next(iter(facing.values()), 'transform:rotate(0deg)'))
+    facing[1] = f'transform:rotate({last or 0}deg)'
+    keyframes('face-turn', facing)
+    rest = 'transform:scale(1)'
+    jaw, gaze = {0:rest, 1:rest}, {0:'opacity:.65', 1:'opacity:.65'}
+    waves = [{0:'filter:brightness(1)', 1:'filter:brightness(1)'} for _ in range(3)]
+    for i, (t, _, level) in enumerate(meals):
+        prev = meals[i-1][0] if i else 0
+        nxt = meals[i+1][0] if i+1<len(meals) else 1
+        # At most one grid step of anticipation even on faster calendars.
+        before = max((s for s,_ in steps if s < t-.0002), default=0)
+        lead = min(.10/duration, (t-prev)*.45, t-before)
+        recover = min(.12/duration, (nxt-t)*.45)
+        jaw.update({t-lead:rest, t-lead*.32:'transform:scale(1.16,.93)',
+                    t:'transform:scale(.88,1.12)', t+recover:rest})
+        gaze.update({t-lead:'opacity:.65', t-lead*.32:'opacity:1', t:'opacity:1',
+                     t+recover:'opacity:.65'})
+        # Compress the wave before the next meal instead of stacking flashes.
+        span = min(.34/duration, (nxt-t)*.94)
+        for j,wave in enumerate(waves):
+            start = t + span*(.04+j*.22)
+            wave.update({start:'filter:brightness(1)',
+                         start+span*.17:f'filter:brightness({1+(.17+.07*level)*(1-j*.18):.3f})',
+                         start+span*.48:'filter:brightness(1)'})
+    if meals:
+        keyframes('jaw-bite', jaw)
+        keyframes('eye-focus', gaze)
+        for j,wave in enumerate(waves,1):
+            keyframes(f'neck-wave{j}',wave)
     for k in range(count-1, -1, -1):
         styles.append(f"@keyframes snake-body{k}{{{frames(k)}}}")
         born = 0 if k < SNAKE_INITIAL else events[k-SNAKE_INITIAL][0]
@@ -690,8 +736,22 @@ def snake_body_layers(source, trail=None):
         dark, pale = "#6654c8", "#aff8f3"
         fill = mix_rgb(dark, pale, min(1, k/(SNAKE_INITIAL-1)))
         x, y = position(0, k)
+        if k == 0:
+            jaw_style = f'animation:jaw-bite {duration}s linear infinite' if meals else ''
+            gaze_style = f'animation:eye-focus {duration}s linear infinite' if meals else ''
+            marks.append(
+                f'<g class="snake-head" data-index="0" data-born="0.000000" transform="translate({x} {y})" '
+                f'style="animation:snake-body0 {duration}s linear infinite"><g class="snake-facing" '
+                f'style="{facing[0]};animation:face-turn {duration}s steps(1,end) infinite">'
+                f'<g class="snake-jaw" style="{jaw_style}"><rect x="-6.5" y="-6.5" width="13" height="13" '
+                f'rx="3.2" fill="{dark}"/><g class="snake-eyes" fill="#bcf3f6" opacity=".65" '
+                f'style="{gaze_style}"><circle cx="3.5" cy="-2.7" r="1.45"/>'
+                '<circle cx="3.5" cy="2.7" r="1.45"/></g></g></g></g>')
+            continue
+        if meals and k<=3:
+            growth += f',neck-wave{k} {duration}s linear infinite'
         marks.append(
-            f'<rect class="{"snake-head" if k == 0 else "snake-cell"}" data-index="{k}" data-born="{born:.6f}" '
+            f'<rect class="snake-cell" data-index="{k}" data-born="{born:.6f}" '
             f'x="-6.5" y="-6.5" width="13" height="13" rx="3.2" fill="{fill}" '
             f'transform="translate({x} {y})" style="opacity:{visible};'
             f'fill:color-mix(in srgb,{pale} calc({k} * var(--tone-step,50%)),{dark});'
@@ -764,6 +824,7 @@ def skin_snake(source, days=None, mobile=False):
         '@media(prefers-reduced-motion:reduce){.s,.c,.u{animation:none!important}'
         '.snake-cell,.snake-ghost,.snake-head{animation:none!important;opacity:0!important}'
         '.snake-cell[data-born="0.000000"],.snake-head{opacity:1!important}'
+        '.snake-facing,.snake-jaw,.snake-eyes{animation:none!important}'
         '#snake-particles{display:none}.particle,.bite{animation:none!important}}</style></svg>'
     ))
     width, height = (470, 430) if mobile else (900, 425)

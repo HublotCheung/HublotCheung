@@ -232,7 +232,7 @@ class ProfileTests(unittest.TestCase):
         result = profile.skin_snake(source)
         root = ElementTree.fromstring(result)
         ns = "{http://www.w3.org/2000/svg}"
-        cells = root.findall(f".//{ns}rect[@class='snake-cell']") + root.findall(f".//{ns}rect[@class='snake-head']")
+        cells = root.findall(f".//{ns}rect[@class='snake-cell']") + root.findall(f".//{ns}g[@class='snake-head']")
         self.assertEqual(len(cells), 15)  # No former ten-cell cap.
         initial = [c for c in cells if float(c.get("data-born")) == 0]
         self.assertEqual(len(initial), 3)
@@ -276,6 +276,21 @@ class ProfileTests(unittest.TestCase):
                 self.assertAlmostEqual(y, cy-6.5, delta=.02)
                 seen.add("down")
         self.assertEqual(seen, {"right", "down"})
+
+    def test_foraging_depends_on_meals_and_contribution_level(self):
+        empty = profile.snake_body_layers(self.snake_fixture(0))
+        self.assertIn('class="snake-eyes"', empty)
+        self.assertNotIn('@keyframes jaw-bite', empty)
+        self.assertNotIn('@keyframes neck-wave', empty)
+        small = self.snake_fixture(1)
+        big = small.replace('--c1)', '--c4)')
+        for source,peak in ((small, 1.24), (big, 1.45)):
+            scene = profile.snake_body_layers(source)
+            self.assertIn('5.000000%{transform:scale(.88,1.12)}', scene)
+            self.assertIn(f'brightness({peak:.3f})', scene)
+            self.assertIn('data-food-count="1"', scene)
+            self.assertIn('neck-wave3', scene)
+            self.assertNotIn('neck-wave4', scene)
 
     def test_snake_preserves_body_width_tail_and_empty_traversal(self):
         source = (
