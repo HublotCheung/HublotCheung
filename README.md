@@ -40,10 +40,10 @@
 ## 开发记录
 
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="images/overview-mobile-dark.svg?v=04dc484367cb">
-  <source media="(max-width: 600px)" srcset="images/overview-mobile-light.svg?v=04dc484367cb">
-  <source media="(prefers-color-scheme: dark)" srcset="images/overview-dark.svg?v=fcb11b4af0ae">
-  <img src="images/overview-light.svg?v=fcb11b4af0ae" alt="过去七天贡献 45 次，活跃 5 天；7 个仓库，2 个私有；6 个项目；代码 10.7 MB" width="900">
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="images/overview-mobile-dark.svg?v=910cc80c0c88">
+  <source media="(max-width: 600px)" srcset="images/overview-mobile-light.svg?v=910cc80c0c88">
+  <source media="(prefers-color-scheme: dark)" srcset="images/overview-dark.svg?v=3f67594b6886">
+  <img src="images/overview-light.svg?v=3f67594b6886" alt="过去七天贡献 46 次，活跃 5 天；7 个仓库，2 个私有；6 个项目；代码 10.7 MB" width="900">
 </picture>
 
 2026-12-16 — 2026-12-22 · UTC
@@ -56,17 +56,17 @@
 </picture>
 
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="images/contributions-mobile-dark.svg?v=3cc76b9a72ed">
-  <source media="(max-width: 600px)" srcset="images/contributions-mobile-light.svg?v=3cc76b9a72ed">
-  <source media="(prefers-color-scheme: dark)" srcset="images/contributions-dark.svg?v=a77d43a086e7">
-  <img src="images/contributions-light.svg?v=a77d43a086e7" alt="过去三十天 GitHub 贡献趋势" width="900">
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="images/contributions-mobile-dark.svg?v=3066b6c36e76">
+  <source media="(max-width: 600px)" srcset="images/contributions-mobile-light.svg?v=3066b6c36e76">
+  <source media="(prefers-color-scheme: dark)" srcset="images/contributions-dark.svg?v=9e87c14cf3bd">
+  <img src="images/contributions-light.svg?v=9e87c14cf3bd" alt="过去三十天 GitHub 贡献趋势" width="900">
 </picture>
 
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="images/snake-mobile-dark.svg?v=f6ec41ea7b10">
-  <source media="(max-width: 600px)" srcset="images/snake-mobile-light.svg?v=851c2a60e485">
-  <source media="(prefers-color-scheme: dark)" srcset="images/snake-dark.svg?v=31fe04ca3d71">
-  <img src="images/snake-light.svg?v=c46447a7a1b1" alt="GitHub 霓虹粒子贡献贪吃蛇；近30天贡献 189，活跃 18 天，单日最高 46。年度公开格子与近30天统计口径不同。" width="900">
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="images/snake-mobile-dark.svg?v=8b7a4eae1c1a">
+  <source media="(max-width: 600px)" srcset="images/snake-mobile-light.svg?v=1abdf47721bf">
+  <source media="(prefers-color-scheme: dark)" srcset="images/snake-dark.svg?v=4b78185c2cbe">
+  <img src="images/snake-light.svg?v=93ecd5effe4a" alt="GitHub 霓虹粒子贡献贪吃蛇；近30天贡献 190，活跃 18 天，单日最高 46。年度公开格子与近30天统计口径不同。" width="900">
 </picture>
 
 ## 一起交流
@@ -79,5 +79,5 @@
 
 ---
 
-**最后更新**：2026年12月22日 17:46 (UTC+8)
+**最后更新**：2026年12月22日 18:01 (UTC+8)
 <!-- PROFILE:END -->
