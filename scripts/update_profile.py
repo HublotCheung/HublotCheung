@@ -17,6 +17,7 @@ import time
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 from urllib.error import URLError
+from xml.etree import ElementTree
 
 ROOT = Path(__file__).resolve().parents[1]
 USER = "HublotCheung"
@@ -195,27 +196,26 @@ def text(x, y, value, color, size=14, extra=""):
     return f'<text x="{x}" y="{y}" fill="{color}" font-size="{size}" {extra}>{escape(str(value))}</text>'
 
 
-def neon_text(x, y, value, color, size=14, extra="", weight=500):
-    """Layered lamp: wide bloom, tight bloom and a crisp painted core."""
+def neon_text(x, y, value, color, size=14, extra="", weight=400):
+    """Colored emission, local bloom and a sharp glyph; never a white outline."""
     label = escape(str(value))
     base = f'x="{x}" y="{y}" font-size="{size}" font-weight="{weight}" {extra}'
     return (
-        f'<text {base} fill="{color}" opacity=".46" filter="url(#halo-wide)">{label}</text>'
-        f'<text {base} fill="{color}" opacity=".82" filter="url(#halo-mid)">{label}</text>'
-        f'<text {base} fill="{color}" opacity=".75" filter="url(#halo-tight)">{label}</text>'
-        f'<text {base} fill="{color}" stroke="#f4ffff" stroke-width=".55" stroke-opacity=".5">{label}</text>'
+        f'<text {base} fill="{color}" opacity=".6" filter="url(#halo-wide)">{label}</text>'
+        f'<text {base} fill="{color}" opacity=".9" filter="url(#halo-mid)">{label}</text>'
+        f'<text {base} fill="{color}" opacity=".85" filter="url(#halo-tight)">{label}</text>'
+        f'<text {base} fill="{color}">{label}</text>'
     )
 
 
 def neon_bar(x1, y, x2, width=2.2):
     line = f"M {x1} {y} H {x2}"
     return (
-        f'<path d="{line}" fill="none" stroke="url(#neon-line)" stroke-width="18" opacity=".1" '
+        f'<path d="{line}" fill="none" stroke="url(#neon-line)" stroke-width="18" opacity=".22" '
         'filter="url(#halo-wide)"/>'
-        f'<path d="{line}" fill="none" stroke="url(#neon-line)" stroke-width="7" opacity=".3" '
+        f'<path d="{line}" fill="none" stroke="url(#neon-line)" stroke-width="7" opacity=".6" '
         'filter="url(#halo-mid)"/>'
         f'<path d="{line}" fill="none" stroke="url(#neon-line)" stroke-width="{width}"/>'
-        f'<path d="{line}" fill="none" stroke="#f4ffff" stroke-width=".6" opacity=".72"/>'
     )
 
 
@@ -234,11 +234,11 @@ def svg(width, height, theme, title, body):
         '<stop offset=".55" stop-color="#b7a6ff"/><stop offset="1" stop-color="#efa6d0"/></linearGradient>'
         '<linearGradient id="area" x1="0" y1="0" x2="0" y2="1">'
         '<stop stop-color="#7ce9f5" stop-opacity=".22"/><stop offset="1" stop-color="#b7a6ff" stop-opacity="0"/></linearGradient>'
-        '<filter id="halo-wide" x="-60%" y="-60%" width="220%" height="220%">'
+        f'<filter id="halo-wide" filterUnits="userSpaceOnUse" x="-100" y="-100" width="{width+200}" height="{height+200}">'
         '<feGaussianBlur stdDeviation="9"/></filter>'
-        '<filter id="halo-mid" x="-60%" y="-60%" width="220%" height="220%">'
+        f'<filter id="halo-mid" filterUnits="userSpaceOnUse" x="-100" y="-100" width="{width+200}" height="{height+200}">'
         '<feGaussianBlur stdDeviation="3.2"/></filter>'
-        '<filter id="halo-tight" x="-40%" y="-40%" width="180%" height="180%">'
+        f'<filter id="halo-tight" filterUnits="userSpaceOnUse" x="-100" y="-100" width="{width+200}" height="{height+200}">'
         '<feGaussianBlur stdDeviation="1.1"/></filter>'
         f'<clipPath id="panel-clip"><rect width="{width}" height="{height}" rx="22"/></clipPath>'
         '</defs>'
@@ -258,49 +258,33 @@ def language_chart(languages, theme, mobile=False):
     _, fg, muted, border = THEMES[theme]
     items = language_items(languages)
     total = sum(languages.values())
-    if mobile:
-        body = text(28, 36, "编程语言", fg, 19)
-        body += text(28, 61, f"全部项目 · {byte_size(total)} · GitHub Linguist", muted, 12)
-        for i, (name, count) in enumerate(items):
-            y = 102 + i * 48
-            bar = 414 * count / total
-            body += text(28, y, name, COLORS[i], 15)
-            body += text(442, y, f"{count/total:.2%} · {byte_size(count)}", COLORS[i], 14, 'text-anchor="end"')
-            body += f'<rect x="28" y="{y+10}" width="414" height="8" rx="4" fill="{border}"/>'
-            body += (f'<rect x="28" y="{y+10}" width="{bar:.2f}" height="8" rx="4" fill="{COLORS[i]}" '
-                     'opacity=".16" filter="url(#halo-mid)"/>')
-            body += f'<rect x="28" y="{y+13}" width="{bar:.2f}" height="2.4" rx="1.2" fill="{COLORS[i]}"/>'
-            body += f'<rect x="28" y="{y+13.4}" width="{bar:.2f}" height=".8" rx=".4" fill="#f4ffff" opacity=".5"/>'
-        if not total:
-            body += text(28, 105, "暂无可统计的语言数据", muted)
-        return svg(470, 410, theme, "全部项目的语言代码字节分布", body)
+    cx, cy, radius = (235, 168, 70) if mobile else (138, 165, 65)
     body = text(28, 35, "编程语言", fg, 18)
     body += text(28, 59, "全部项目 · GitHub Linguist 代码字节占比", muted, 12)
-    body += f'<circle cx="138" cy="163" r="65" fill="none" stroke="{border}" stroke-width="7"/>'
+    body += f'<circle cx="{cx}" cy="{cy}" r="{radius}" fill="none" stroke="{border}" stroke-width="17"/>'
     offset = 0
-    perimeter = 2 * math.pi * 65
+    perimeter = 2 * math.pi * radius
     for i, (name, count) in enumerate(items):
         fraction = count / total
         dash = (f'stroke-dasharray="{fraction*perimeter:.3f} {perimeter:.3f}" '
-                f'stroke-dashoffset="{-offset*perimeter:.3f}" transform="rotate(-90 138 163)"')
-        body += (f'<circle cx="138" cy="163" r="65" fill="none" stroke="{COLORS[i]}" stroke-width="20" '
-                 f'opacity=".13" filter="url(#halo-wide)" {dash}/>')
-        body += (f'<circle cx="138" cy="163" r="65" fill="none" stroke="{COLORS[i]}" stroke-width="9" '
-                 f'opacity=".55" filter="url(#halo-mid)" {dash}/>')
-        body += (f'<circle cx="138" cy="163" r="65" fill="none" stroke="{COLORS[i]}" stroke-width="6" {dash}/>')
-        body += (f'<circle cx="138" cy="163" r="65" fill="none" stroke="#f4ffff" stroke-width="1.1" '
-                 f'opacity=".45" {dash}/>')
+                f'stroke-dashoffset="{-offset*perimeter:.3f}" transform="rotate(-90 {cx} {cy})"')
+        for thickness, opacity, effect in ((25, .38, ' filter="url(#halo-wide)"'),
+                                            (20, .7, ' filter="url(#halo-mid)"'),
+                                            (17, 1, "")):
+            body += (f'<circle cx="{cx}" cy="{cy}" r="{radius}" fill="none" stroke="{COLORS[i]}" '
+                     f'stroke-width="{thickness}" opacity="{opacity}"{effect} {dash}/>')
         offset += fraction
-        y = 105 + i * 27
-        body += f'<circle cx="267" cy="{y-5}" r="8" fill="{COLORS[i]}" opacity=".2" filter="url(#halo-mid)"/>'
-        body += f'<circle cx="267" cy="{y-5}" r="4" fill="{COLORS[i]}"/>'
-        body += text(282, y, name, COLORS[i])
-        body += text(572, y, f"{fraction:.2%} · {byte_size(count)}", COLORS[i], 12, 'text-anchor="end"')
-    body += neon_text(138, 163, byte_size(total), fg, 22, 'text-anchor="middle"')
-    body += text(138, 186, "code size", muted, 12, 'text-anchor="middle"')
+        x, y, right = (34, 287 + i * 30, 442) if mobile else (267, 105 + i * 27, 572)
+        body += f'<circle cx="{x}" cy="{y-5}" r="8" fill="{COLORS[i]}" opacity=".5" filter="url(#halo-mid)"/>'
+        body += f'<circle cx="{x}" cy="{y-5}" r="4" fill="{COLORS[i]}"/>'
+        body += text(x+15, y, name, COLORS[i])
+        body += neon_text(right, y, f"{fraction:.2%}", COLORS[i], 14, 'text-anchor="end"')
+        body += text(right-78, y, byte_size(count), muted, 12, 'text-anchor="end"')
+    body += neon_text(cx, cy, byte_size(total), fg, 22, 'text-anchor="middle"')
+    body += text(cx, cy+23, "code size", muted, 12, 'text-anchor="middle"')
     if not total:
-        body += text(265, 153, "暂无可统计的语言数据", muted)
-    return svg(600, 275, theme, "全部项目的语言代码字节分布", body)
+        body += text(28 if mobile else 265, 287 if mobile else 153, "暂无可统计的语言数据", muted)
+    return svg(470 if mobile else 600, 478 if mobile else 275, theme, "全部项目的语言代码字节分布", body)
 
 
 def trend_chart(days, theme, mobile=False):
@@ -334,32 +318,8 @@ def trend_chart(days, theme, mobile=False):
              'opacity=".5" stroke-linejoin="round" filter="url(#halo-mid)"/>')
     body += (f'<polyline points="{joined}" fill="none" stroke="url(#neon-line)" stroke-width="1.9" '
              'stroke-linejoin="round"/>')
-    body += (f'<polyline points="{joined}" fill="none" stroke="#f4ffff" stroke-width=".5" '
-             'opacity=".55" stroke-linejoin="round"/>')
     body += "".join(dots)
     return svg(width, height, theme, "过去三十天 GitHub 贡献趋势", body)
-
-
-def code_donut(cx, cy, radius, languages, total_bytes, theme, size=15):
-    """Compact language split ring with the readable code size in its centre."""
-    _, fg, muted, border = THEMES[theme]
-    items = language_items(languages)
-    total = sum(languages.values()) or 1
-    body = f'<circle cx="{cx}" cy="{cy}" r="{radius}" fill="none" stroke="{border}" stroke-width="7"/>'
-    perimeter = 2 * math.pi * radius
-    offset = 0
-    for i, (_, count) in enumerate(items):
-        fraction = count / total
-        dash = (f'stroke-dasharray="{fraction*perimeter:.3f} {perimeter:.3f}" '
-                f'stroke-dashoffset="{-offset*perimeter:.3f}" transform="rotate(-90 {cx} {cy})"')
-        body += (f'<circle cx="{cx}" cy="{cy}" r="{radius}" fill="none" stroke="{COLORS[i]}" stroke-width="17" '
-                 f'opacity=".18" filter="url(#halo-wide)" {dash}/>')
-        body += (f'<circle cx="{cx}" cy="{cy}" r="{radius}" fill="none" stroke="{COLORS[i]}" stroke-width="7" {dash}/>')
-        body += (f'<circle cx="{cx}" cy="{cy}" r="{radius}" fill="none" stroke="#f4ffff" stroke-width="1" '
-                 f'opacity=".5" {dash}/>')
-        offset += fraction
-    body += neon_text(cx, cy + size * .36, byte_size(total_bytes), fg, size, 'text-anchor="middle"')
-    return body
 
 
 def overview_chart(week, total, project_count, private_count, total_bytes, languages, theme, mobile=False):
@@ -371,24 +331,18 @@ def overview_chart(week, total, project_count, private_count, total_bytes, langu
         (str(sum(week)), "近七天贡献", f"{sum(v > 0 for v in week)} / 7 活跃天"),
         (str(total), "全部仓库", f"{total-private_count} 公开 · {private_count} 私有"),
         (str(project_count), "统计项目", "不含个人主页仓库"),
+        (byte_size(total_bytes), "可读代码体积", "GitHub Linguist"),
     ]
     for index, (value, label, note) in enumerate(metrics):
         if mobile:
             x, y = 28 + (index % 2) * 220, (index // 2) * 130
         else:
-            x, y = 28 + index * 190, 0
+            x, y = 28 + index * 220, 0
             if index:
                 body += f'<path d="M {x-16} 82 V 179" stroke="{border}" opacity=".6"/>'
         body += neon_text(x, y + 120, value, COLORS[index % 2], 36, 'letter-spacing="-1"')
         body += text(x, y + 150, label, COLORS[index % 2], 14)
         body += text(x, y + 174, note, muted, 12)
-    if mobile:
-        body += code_donut(288, 242, 30, languages, total_bytes, theme, 11)
-        body += text(248, 286, "可读代码体积", COLORS[1], 14)
-    else:
-        body += f'<path d="M 620 82 V 179" stroke="{border}" opacity=".6"/>'
-        body += code_donut(748, 122, 40, languages, total_bytes, theme, 15)
-        body += text(748, 184, "可读代码体积", COLORS[1], 14, 'text-anchor="middle"')
     return svg(470 if mobile else 900, 335 if mobile else 206, theme, "开发活动与全部仓库统计", body)
 
 
@@ -461,7 +415,6 @@ def identity_panel(mobile=False, about=False):
             '<path d="M 70 503 Q 300 454 530 503" stroke="url(#line)" stroke-width="5.5" opacity=".5" '
             'filter="url(#core)" fill="none"/>'
             '<path d="M 70 503 Q 300 454 530 503" stroke="url(#line)" stroke-width="1.4" fill="none"/>'
-            '<path d="M 70 503 Q 300 454 530 503" stroke="#f4ffff" stroke-width=".5" opacity=".5" fill="none"/>'
             '</g></svg>\n'
         )
     return (
@@ -485,7 +438,6 @@ def identity_panel(mobile=False, about=False):
         '<path d="M 235 441 Q 600 391 965 441" stroke="url(#line)" stroke-width="6" opacity=".5" '
         'filter="url(#core)" fill="none"/>'
         '<path d="M 235 441 Q 600 391 965 441" stroke="url(#line)" stroke-width="1.5" fill="none"/>'
-        '<path d="M 235 441 Q 600 391 965 441" stroke="#f4ffff" stroke-width=".5" opacity=".5" fill="none"/>'
         '</g></svg>\n'
     )
 
@@ -519,9 +471,9 @@ def project_intro(projects):
     return intro + "\n\n" + "\n".join(rows + ["</table>"])
 
 
-def snake_motion(source):
+def snake_motion(source, segment=0):
     """Read grouped CSS time stops, sort chronologically and retain the loop endpoint."""
-    match = re.search(r"@keyframes s0\{(.*?)\}\.s\.s0", source, re.S)
+    match = re.search(rf"@keyframes s{segment}\{{(.*?)\}}\.s\.s{segment}", source, re.S)
     duration = re.search(r"\.s\{[^}]*?([\d.]+)ms", source)
     if not match or not duration:
         return [], 0
@@ -558,18 +510,6 @@ def particle_effects(source):
         x, y = motion_point(stops, birth)
         start = birth * 100
         before = max(0, start - .001)
-        # A short ring marks the exact cell being eaten.
-        ring_life = min(.42, duration * (1 - birth))
-        ring_end = (birth + ring_life / duration) * 100
-        styles.append(
-            f'@keyframes bite{i}{{0%,{before:.3f}%{{opacity:0;transform:scale(.25)}}'
-            f'{start:.3f}%{{opacity:.7;transform:scale(.45)}}'
-            f'{ring_end:.3f}%,100%{{opacity:0;transform:scale(3.6)}}}}'
-        )
-        marks.append(
-            f'<g transform="translate({x:.2f} {y:.2f})"><circle class="bite" r="2.4" fill="none" '
-            f'stroke="#bffaff" stroke-width=".8" style="opacity:0;animation:bite{i} {duration}s linear infinite"/></g>'
-        )
         for j in range(5):
             name = f"spark{i}_{j}"
             angle = rng.uniform(0, math.tau)
@@ -591,11 +531,52 @@ def particle_effects(source):
                 f'fill="{COLORS[(i+j)%3] if j < 4 else "#eaffff"}" data-born="{birth*duration:.4f}" data-life="{lifetime:.4f}" '
                 f'style="opacity:0;animation:{name} {duration}s linear infinite"/></g>'
             )
+    # Bite pulses share the cell's actual disappearance time, including grouped selectors.
+    for i, (birth, (x, y)) in enumerate(snake_food_events(source)):
+        start = birth * 100
+        end = min(100, start + .42 / duration * 100)
+        styles.append(
+            f'@keyframes bite{i}{{0%,{start-.0001:.4f}%{{opacity:0;transform:scale(.25)}}'
+            f'{start:.4f}%{{opacity:.85;transform:scale(.45)}}'
+            f'{end:.4f}%,100%{{opacity:0;transform:scale(3.6)}}}}'
+        )
+        marks.append(
+            f'<g transform="translate({x:.2f} {y:.2f})"><circle class="bite" r="2.4" fill="none" '
+            f'stroke="#7ce9f5" stroke-width="1" data-born="{birth*duration:.4f}" '
+            f'style="opacity:0;animation:bite{i} {duration}s linear infinite"/></g>'
+        )
     return '<style>' + "".join(styles) + '</style><g id="snake-particles" aria-hidden="true">' + "".join(marks) + '</g>'
 
 
-SNAKE_BODY = 10
+SNAKE_INITIAL = 3
 SNAKE_GHOST = 4
+
+
+def snake_food_events(source):
+    """One event per colored contribution cell when its fill becomes empty."""
+    try:
+        root = ElementTree.fromstring(source)
+    except ElementTree.ParseError:
+        return []
+    events = []
+    for cell in root.iter():
+        classes = cell.get("class", "").split()
+        if cell.tag.rsplit("}", 1)[-1] != "rect" or "c" not in classes:
+            continue
+        for name in classes:
+            if name == "c":
+                continue
+            match = re.search(rf"@keyframes {re.escape(name)}\{{(.*?)\}}\.c\.{re.escape(name)}\{{",
+                              source, re.S)
+            if not match:
+                continue
+            times = []
+            for selectors in re.findall(r"([\d.% ,]+)\{fill:var\(--ce\)\}", match[1]):
+                times.extend(float(value) / 100 for value in re.findall(r"([\d.]+)%", selectors))
+            if times:
+                events.append((min(times), (float(cell.get("x", 0))+6, float(cell.get("y", 0))+6)))
+                break
+    return sorted(events)
 
 
 def snake_steps(source):
@@ -616,66 +597,73 @@ def snake_steps(source):
 
 
 def snake_body_layers(source):
-    """Draw head, growing body and a body-thick gradient tail from the same step timeline."""
+    """Three distinct starting cells; only real food events reveal new body cells."""
     steps, duration = snake_steps(source)
-    if len(steps) < SNAKE_BODY + SNAKE_GHOST:
+    if len(steps) < 2:
         return ""
-    count = len(steps)
+    events = snake_food_events(source)
+    count = SNAKE_INITIAL + len(events)
     styles, marks = [], []
+    # Preserve upstream starting positions rather than stacking all cells on the head.
+    initial = [steps[0][1]]
+    for k in range(1, SNAKE_INITIAL):
+        stops, _ = snake_motion(source, k)
+        initial.append(stops[0][1] if stops else (initial[0][0]+16*k, initial[0][1]))
+    history = list(reversed(initial[1:])) + [point for _, point in steps]
+
+    def position(index, offset):
+        index = max(0, index - offset + SNAKE_INITIAL - 1)
+        return history[index]
 
     def frames(offset):
         return "".join(
-            f"{step[0]*100:.2f}%{{transform:translate({steps[max(0, i-offset)][1][0]:.1f}px,"
-            f"{steps[max(0, i-offset)][1][1]:.1f}px)}}"
+            f"{step[0]*100:.4f}%{{transform:translate({position(i, offset)[0]:.1f}px,"
+            f"{position(i, offset)[1]:.1f}px)}}"
             for i, step in enumerate(steps)
         )
 
-    def grow(name, born, visible=1):
-        if born > .01:
-            styles.append(f"@keyframes {name}{{0%,{max(0, born-.2):.2f}%{{opacity:0}}"
-                          f"{born:.2f}%,100%{{opacity:{visible}}}}}")
-        else:
-            styles.append(f"@keyframes {name}{{0%,100%{{opacity:{visible}}}}}")
-
-    styles.append(f"@keyframes snake-head{{{frames(0)}}}")
-    marks.append(
-        f'<g class="snake-head" style="animation:snake-head {duration}s linear infinite">'
-        '<rect x="-6.5" y="-6.5" width="13" height="13" rx="4" fill="#eaffff"/>'
-        '<rect x="-3" y="-3" width="6" height="6" rx="1.8" fill="#bffaff" opacity=".6"/>'
-        '</g>'
-    )
-    for k in range(1, SNAKE_BODY):
+    for k in range(count-1, -1, -1):
         styles.append(f"@keyframes snake-body{k}{{{frames(k)}}}")
-        # Classic growth: three cells at spawn, then one more every two bites.
-        grow(f"snake-grow{k}", steps[max(0, (k - 2) * 2)][0] * 100)
-        if k <= 2:
-            fill, alpha = "#dffcff", .96
-        elif k <= 5:
-            fill, alpha = "#7ce9f5", .92
-        elif k <= 7:
-            fill, alpha = "#b7a6ff", .88
-        else:
-            fill, alpha = "#efa6d0", max(.42, .82 - (k - 7) * .13)
+        born = 0 if k < SNAKE_INITIAL else events[k-SNAKE_INITIAL][0]
+        visible = 1 if not born else 0
+        growth = ""
+        if born:
+            styles.append(f"@keyframes snake-grow{k}{{0%{{opacity:0}}"
+                          f"{born*100:.4f}%,100%{{opacity:1}}}}")
+            growth = f",snake-grow{k} {duration}s steps(1,end) infinite"
+        # Cyan head, indigo middle, violet tail; each cell remains equally opaque.
+        ratio = k / max(1, count-1)
+        rgb = tuple(round(a+(b-a)*ratio) for a, b in zip((94, 239, 245), (184, 121, 248)))
+        fill = "#" + "".join(f"{v:02x}" for v in rgb)
+        x, y = position(0, k)
         marks.append(
-            f'<rect class="snake-cell" x="-6.5" y="-6.5" width="13" height="13" rx="3.2" fill="{fill}" '
-            f'fill-opacity="{alpha:.2f}" style="opacity:0;animation:snake-body{k} {duration}s linear infinite,'
-            f'snake-grow{k} {duration}s linear infinite"/>'
+            f'<rect class="{"snake-head" if k == 0 else "snake-cell"}" data-index="{k}" data-born="{born:.6f}" '
+            f'x="-6.5" y="-6.5" width="13" height="13" rx="3.2" fill="{fill}" '
+            f'transform="translate({x} {y})" style="opacity:{visible};'
+            f'animation:snake-body{k} {duration}s linear infinite{growth}"/>'
         )
-    # The tail keeps the body width but fades through violet into the dark.
+    # Sample the actual growing tail's history, never a fixed maximum body length.
+    tail = []
+    for i, (phase, _) in enumerate(steps):
+        eaten = sum(phase >= birth for birth, _ in events)
+        tail.append((phase, position(i, SNAKE_INITIAL-1+eaten)))
+    ghosts = []
     for j in range(SNAKE_GHOST):
-        offset = SNAKE_BODY + j
-        styles.append(f"@keyframes snake-ghost{j}{{{frames(offset)}}}")
-        born = steps[min(count - 1, offset)][0] * 100
-        alpha = max(.06, .32 - j * .07)
-        grow(f"snake-fade{j}", born, f"{alpha:.3f}")
-        fill = "#efa6d0" if j >= SNAKE_GHOST - 3 else "#b7a6ff"
-        marks.append(
-            f'<rect class="snake-ghost" x="-6.5" y="-6.5" width="13" height="13" rx="3.2" fill="{fill}" '
-            f'style="opacity:0;animation:snake-ghost{j} {duration}s linear infinite,'
-            f'snake-fade{j} {duration}s linear infinite"/>'
+        ghost_frames = []
+        for phase, _ in steps:
+            x, y = motion_point(tail, max(0, phase-(j+1)*.065/duration))
+            ghost_frames.append(f"{phase*100:.4f}%{{transform:translate({x:.2f}px,{y:.2f}px)}}")
+        styles.append(f"@keyframes snake-ghost{j}{{{''.join(ghost_frames)}}}")
+        styles.append(f"@keyframes snake-fade{j}{{0%{{opacity:0}}"
+                      f"2%,100%{{opacity:{.18/(j+1):.3f}}}}}")
+        ghosts.append(
+            '<rect class="snake-ghost" x="-6.5" y="-6.5" width="13" height="13" rx="5" '
+            f'fill="#ae83ef" filter="url(#halo-tight)" style="opacity:0;'
+            f'animation:snake-ghost{j} {duration}s linear infinite,snake-fade{j} {duration}s linear infinite"/>'
         )
     return ("<style>" + "".join(styles) + "</style>"
-            '<g class="snake-body-layer" aria-hidden="true">' + "".join(marks) + "</g>")
+            f'<g class="snake-body-layer" data-initial-length="3" data-food-count="{len(events)}" aria-hidden="true">'
+            + "".join(ghosts) + "".join(marks) + "</g>")
 
 
 def replace_section(original, name, body):
@@ -711,9 +699,10 @@ def skin_snake(source, days=None, mobile=False):
     body_layer = snake_body_layers(source)
     source = source.replace("</svg>", body_layer + effects + "</svg>")
     source = source.replace("</svg>", (
-        '<style>.s{opacity:0;filter:none;stroke:none}.u{height:3px;opacity:.38}'
+        f'<style>{".s{opacity:0;filter:none;stroke:none}" if body_layer else ""}.u{{height:3px;opacity:.38}}'
         '@media(prefers-reduced-motion:reduce){.s,.c,.u{animation:none!important}'
-        '.snake-cell,.snake-ghost,.snake-head{animation:none!important;opacity:0}'
+        '.snake-cell,.snake-ghost,.snake-head{animation:none!important;opacity:0!important}'
+        '.snake-cell[data-born="0.000000"],.snake-head{opacity:1!important}'
         '#snake-particles{display:none}.particle,.bite{animation:none!important}}</style></svg>'
     ))
     width, height = (470, 430) if mobile else (900, 425)

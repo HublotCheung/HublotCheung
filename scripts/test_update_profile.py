@@ -203,9 +203,52 @@ class ProfileTests(unittest.TestCase):
         self.assertIn("scale(.05)", effects)
         self.assertIn("opacity:0", effects)
         self.assertEqual(profile.particle_effects(source), effects)
-        self.assertGreater(len(root.findall(".//circle[@class='bite']")), 10)
+        self.assertEqual(len(root.findall(".//circle[@class='bite']")), 0)
 
-    def test_snake_body_grows_one_cell_per_step_with_body_width_tail(self):
+    def snake_fixture(self, food_count=12):
+        food = "".join(
+            f'@keyframes c{i}{{{(i+1)*5-.01:.2f}%{{fill:var(--c1)}}'
+            f'{(i+1)*5}%,100%{{fill:var(--ce)}}}}.c.c{i}{{animation-name:c{i}}}'
+            for i in range(food_count)
+        )
+        cells = "".join(f'<rect class="c c{i}" x="{(i+1)*16+2}" y="2"/>'
+                        for i in range(food_count))
+        return (
+            '<svg viewBox="-40 -32 400 200" xmlns="http://www.w3.org/2000/svg">'
+            '<style>:root{--cb:#000;--cs:#222;--ce:#333;--c0:#444;--c1:#555;--c2:#666;--c3:#777;--c4:#888}'
+            '.s{animation:s0 4000ms linear infinite}'
+            '@keyframes s0{0%{transform:translate(0px,0px)}'
+            '100%{transform:translate(320px,0px)}}.s.s0{animation-name:s0}'
+            '@keyframes s1{0%,100%{transform:translate(-16px,0px)}}.s.s1{animation-name:s1}'
+            '@keyframes s2{0%,100%{transform:translate(-32px,0px)}}.s.s2{animation-name:s2}'
+            + food + '</style>' + cells + '<rect class="c" x="242" y="2"/></svg>'
+        )
+
+    def test_snake_starts_with_three_distinct_cells_and_only_grows_on_food(self):
+        source = self.snake_fixture()
+        events = profile.snake_food_events(source)
+        self.assertEqual(len(events), 12)
+        self.assertEqual(events[0], (.05, (24, 8)))
+        result = profile.skin_snake(source)
+        root = ElementTree.fromstring(result)
+        ns = "{http://www.w3.org/2000/svg}"
+        cells = root.findall(f".//{ns}rect[@class='snake-cell']") + root.findall(f".//{ns}rect[@class='snake-head']")
+        self.assertEqual(len(cells), 15)  # No former ten-cell cap.
+        initial = [c for c in cells if float(c.get("data-born")) == 0]
+        self.assertEqual(len(initial), 3)
+        self.assertEqual(len({c.get("transform") for c in initial}), 3)
+        for phase in (0, .0499, .05, .0501, .075, .10, .5999, .60, .9, .9999):
+            visible = sum(float(c.get("data-born")) <= phase for c in cells)
+            self.assertEqual(visible, 3 + sum(t <= phase for t, _ in events))
+        for k in range(3, 15):
+            self.assertIn(f"snake-grow{k} 4.0s steps(1,end) infinite", result)
+        self.assertEqual(len(root.findall(f".//{ns}circle[@class='bite']")), 12)
+        self.assertEqual(profile.skin_snake(result), result)
+        empty = ElementTree.fromstring(profile.skin_snake(self.snake_fixture(0)))
+        self.assertEqual(len(empty.findall(f".//{ns}rect[@class='snake-cell']")), 2)
+        self.assertEqual(len(empty.findall(f".//{ns}circle[@class='bite']")), 0)
+
+    def test_snake_preserves_body_width_tail_and_empty_traversal(self):
         source = (
             '<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">'
             '<style>:root{--cb:#000;--cs:#222;--ce:#333;--c0:#444;--c1:#555;--c2:#666;--c3:#777;--c4:#888}'
@@ -220,18 +263,26 @@ class ProfileTests(unittest.TestCase):
         ns = "{http://www.w3.org/2000/svg}"
         cells = root.findall(f".//{ns}rect[@class='snake-cell']")
         ghosts = root.findall(f".//{ns}rect[@class='snake-ghost']")
-        self.assertEqual(len(cells), profile.SNAKE_BODY - 1)
+        self.assertEqual(len(cells), profile.SNAKE_INITIAL - 1)
         self.assertEqual(len(ghosts), profile.SNAKE_GHOST)
         self.assertEqual((cells[0].attrib["width"], cells[0].attrib["height"]), ("13", "13"))
         self.assertEqual((ghosts[0].attrib["width"], ghosts[0].attrib["height"]), ("13", "13"))
-        born = [float(re.search(rf"snake-grow{k}\{{0%,([\d.]+)%", result).group(1))
-                for k in range(3, 8)]
-        self.assertEqual(born, sorted(born))
-        self.assertEqual(len(set(born)), len(born))
-        self.assertLess(born[0], 100)
+        self.assertNotIn("@keyframes snake-grow", result)
         self.assertIn('class="snake-head"', result)
         self.assertIn(".s{opacity:0", result)
         self.assertEqual(profile.skin_snake(result), result)
+
+    def test_overview_restored_and_language_donut_has_colored_emission(self):
+        for mobile in (False, True):
+            overview = profile.overview_chart([1]*7, 5, 4, 1, 1000, {"Java": 1000}, "dark", mobile)
+            self.assertNotIn("<circle", overview)
+            self.assertIn(">1.0 KB</text>", overview)
+            languages = profile.language_chart({"Java": 900, "CSS": 100}, "dark", mobile)
+            self.assertIn('stroke-width="17"', languages)
+            self.assertIn('filter="url(#halo-wide)"', languages)
+            self.assertIn(">90.00%</text>", languages)
+            self.assertNotIn('stroke="#f4ffff"', languages)
+            ElementTree.fromstring(languages)
 
     def test_authenticated_listing_and_failure_are_explicit(self):
         with self.assertRaises(ValueError):
