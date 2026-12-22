@@ -5,6 +5,7 @@ from datetime import datetime, timedelta, timezone
 import hashlib
 import json
 from pathlib import Path
+import re
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -194,7 +195,7 @@ class ProfileTests(unittest.TestCase):
         self.assertEqual(profile.motion_point(stops, .75), (58, 8))
         effects = profile.particle_effects(source)
         root = ElementTree.fromstring("<svg>" + effects + "</svg>")
-        particles = root.findall(".//circle")
+        particles = root.findall(".//circle[@class='particle']")
         self.assertGreater(len(particles), 20)
         self.assertGreater(len({p.attrib["data-life"] for p in particles}), 10)
         self.assertTrue(all("spark" in p.attrib["style"] for p in particles))
@@ -202,6 +203,35 @@ class ProfileTests(unittest.TestCase):
         self.assertIn("scale(.05)", effects)
         self.assertIn("opacity:0", effects)
         self.assertEqual(profile.particle_effects(source), effects)
+        self.assertGreater(len(root.findall(".//circle[@class='bite']")), 10)
+
+    def test_snake_body_grows_one_cell_per_step_with_body_width_tail(self):
+        source = (
+            '<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">'
+            '<style>:root{--cb:#000;--cs:#222;--ce:#333;--c0:#444;--c1:#555;--c2:#666;--c3:#777;--c4:#888}'
+            '.s{animation:s0 4000ms linear infinite}'
+            '@keyframes s0{0%,100%{transform:translate(0px,0px)}'
+            '25%{transform:translate(160px,0px)}50%{transform:translate(160px,160px)}'
+            '75%{transform:translate(0px,160px)}}.s.s0{animation-name:s0}</style>'
+            '<rect class="s s0" x="0.8" y="0.8" width="14.4" height="14.4"/></svg>'
+        )
+        result = profile.skin_snake(source)
+        root = ElementTree.fromstring(result)
+        ns = "{http://www.w3.org/2000/svg}"
+        cells = root.findall(f".//{ns}rect[@class='snake-cell']")
+        ghosts = root.findall(f".//{ns}rect[@class='snake-ghost']")
+        self.assertEqual(len(cells), profile.SNAKE_BODY - 1)
+        self.assertEqual(len(ghosts), profile.SNAKE_GHOST)
+        self.assertEqual((cells[0].attrib["width"], cells[0].attrib["height"]), ("13", "13"))
+        self.assertEqual((ghosts[0].attrib["width"], ghosts[0].attrib["height"]), ("13", "13"))
+        born = [float(re.search(rf"snake-grow{k}\{{0%,([\d.]+)%", result).group(1))
+                for k in range(3, 8)]
+        self.assertEqual(born, sorted(born))
+        self.assertEqual(len(set(born)), len(born))
+        self.assertLess(born[0], 100)
+        self.assertIn('class="snake-head"', result)
+        self.assertIn(".s{opacity:0", result)
+        self.assertEqual(profile.skin_snake(result), result)
 
     def test_authenticated_listing_and_failure_are_explicit(self):
         with self.assertRaises(ValueError):

@@ -30,6 +30,9 @@ THEMES = {
     "light": ("#08090d", "#7ce9f5", "#b7bbce", "#29292e"),
     "dark": ("#08090d", "#7ce9f5", "#b7bbce", "#29292e"),
 }
+# Apple system stack: SF Pro for Latin/digits, PingFang SC regular for Chinese.
+FONT = ("-apple-system,BlinkMacSystemFont,'SF Pro Text','SF Pro Display','Helvetica Neue',"
+        "'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif")
 
 
 def fetch(url, token=None, payload=None):
@@ -192,6 +195,29 @@ def text(x, y, value, color, size=14, extra=""):
     return f'<text x="{x}" y="{y}" fill="{color}" font-size="{size}" {extra}>{escape(str(value))}</text>'
 
 
+def neon_text(x, y, value, color, size=14, extra="", weight=500):
+    """Sharp painted tube over a restrained two-step halo; never blurs the glyph edge."""
+    label = escape(str(value))
+    base = f'x="{x}" y="{y}" font-size="{size}" font-weight="{weight}" {extra}'
+    return (
+        f'<text {base} fill="{color}" opacity=".3" filter="url(#halo-wide)">{label}</text>'
+        f'<text {base} fill="{color}" opacity=".62" filter="url(#halo-mid)">{label}</text>'
+        f'<text {base} fill="{color}" stroke="#f4ffff" stroke-width=".45" stroke-opacity=".4">{label}</text>'
+    )
+
+
+def neon_bar(x1, y, x2, width=2.2):
+    line = f"M {x1} {y} H {x2}"
+    return (
+        f'<path d="{line}" fill="none" stroke="url(#neon-line)" stroke-width="18" opacity=".1" '
+        'filter="url(#halo-wide)"/>'
+        f'<path d="{line}" fill="none" stroke="url(#neon-line)" stroke-width="7" opacity=".3" '
+        'filter="url(#halo-mid)"/>'
+        f'<path d="{line}" fill="none" stroke="url(#neon-line)" stroke-width="{width}"/>'
+        f'<path d="{line}" fill="none" stroke="#f4ffff" stroke-width=".6" opacity=".72"/>'
+    )
+
+
 def svg(width, height, theme, title, body):
     bg, fg, muted, border = THEMES[theme]
     return (
@@ -199,33 +225,30 @@ def svg(width, height, theme, title, body):
         f'viewBox="0 0 {width} {height}" role="img" aria-labelledby="title">'
         f'<title id="title">{escape(title)}</title>'
         '<defs>'
-        '<radialGradient id="aura-cyan"><stop stop-color="#36bdd9" stop-opacity=".035"/>'
+        '<radialGradient id="aura-cyan"><stop stop-color="#36bdd9" stop-opacity=".045"/>'
         '<stop offset="1" stop-color="#36bdd9" stop-opacity="0"/></radialGradient>'
-        '<radialGradient id="aura-violet"><stop stop-color="#946af0" stop-opacity=".04"/>'
+        '<radialGradient id="aura-violet"><stop stop-color="#946af0" stop-opacity=".05"/>'
         '<stop offset="1" stop-color="#946af0" stop-opacity="0"/></radialGradient>'
         f'<linearGradient id="neon-line" gradientUnits="userSpaceOnUse" x1="28" y1="0" x2="{width-28}" y2="0"><stop stop-color="#3eeaff"/>'
         '<stop offset=".55" stop-color="#b7a6ff"/><stop offset="1" stop-color="#efa6d0"/></linearGradient>'
         '<linearGradient id="area" x1="0" y1="0" x2="0" y2="1">'
         '<stop stop-color="#7ce9f5" stop-opacity=".22"/><stop offset="1" stop-color="#b7a6ff" stop-opacity="0"/></linearGradient>'
-        '<filter id="neon-glow" x="-100%" y="-100%" width="300%" height="300%">'
-        '<feGaussianBlur stdDeviation="1.4" result="blur"/><feMerge>'
-        '<feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>'
-        f'<filter id="tube-halo" filterUnits="userSpaceOnUse" x="0" y="0" width="{width}" height="{height}">'
-        '<feGaussianBlur stdDeviation="3"/></filter>'
+        '<filter id="halo-wide" x="-60%" y="-60%" width="220%" height="220%">'
+        '<feGaussianBlur stdDeviation="9"/></filter>'
+        '<filter id="halo-mid" x="-60%" y="-60%" width="220%" height="220%">'
+        '<feGaussianBlur stdDeviation="3.2"/></filter>'
+        '<filter id="halo-tight" x="-40%" y="-40%" width="180%" height="180%">'
+        '<feGaussianBlur stdDeviation="1.1"/></filter>'
         f'<clipPath id="panel-clip"><rect width="{width}" height="{height}" rx="22"/></clipPath>'
         '</defs>'
         '<g clip-path="url(#panel-clip)">'
         f'<rect width="{width}" height="{height}" rx="22" fill="{bg}"/>'
         f'<ellipse cx="{width*.3}" cy="{height}" rx="{width*.52}" ry="{height*.8}" fill="url(#aura-cyan)"/>'
         f'<ellipse cx="{width*.8}" cy="{height*.92}" rx="{width*.46}" ry="{height*.9}" fill="url(#aura-violet)"/>'
-        f'<path d="M 28 {height-12} H {width-28}" '
-        'fill="none" stroke="url(#neon-line)" stroke-width="4" opacity=".55" filter="url(#tube-halo)"/>'
-        f'<path d="M 28 {height-12} H {width-28}" '
-        'fill="none" stroke="url(#neon-line)" stroke-width="1.7"/>'
-        f'<path d="M 28 {height-12} H {width-28}" fill="none" stroke="#eaffff" stroke-width=".5" opacity=".85"/>'
+        f'{neon_bar(28, height-14, width-28)}'
         '</g>'
         f'<rect x=".5" y=".5" width="{width-1}" height="{height-1}" rx="22" fill="none" stroke="#282a38"/>'
-        '<g font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,PingFang SC,Microsoft YaHei,sans-serif">'
+        f'<g font-family="{FONT}">'
         f'{body}</g></svg>\n'
     )
 
@@ -235,40 +258,44 @@ def language_chart(languages, theme, mobile=False):
     items = language_items(languages)
     total = sum(languages.values())
     if mobile:
-        body = text(28, 36, "编程语言", fg, 19, 'font-weight="600"')
+        body = text(28, 36, "编程语言", fg, 19)
         body += text(28, 61, f"全部项目 · {byte_size(total)} · GitHub Linguist", muted, 12)
         for i, (name, count) in enumerate(items):
             y = 102 + i * 48
+            bar = 414 * count / total
             body += text(28, y, name, COLORS[i], 15)
             body += text(442, y, f"{count/total:.2%} · {byte_size(count)}", COLORS[i], 14, 'text-anchor="end"')
-            body += f'<rect x="28" y="{y+12}" width="414" height="4" rx="2" fill="{border}"/>'
-            body += f'<rect x="28" y="{y+12}" width="{414*count/total:.2f}" height="4" rx="2" fill="{COLORS[i]}"/>'
+            body += f'<rect x="28" y="{y+10}" width="414" height="8" rx="4" fill="{border}"/>'
+            body += (f'<rect x="28" y="{y+10}" width="{bar:.2f}" height="8" rx="4" fill="{COLORS[i]}" '
+                     'opacity=".16" filter="url(#halo-mid)"/>')
+            body += f'<rect x="28" y="{y+13}" width="{bar:.2f}" height="2.4" rx="1.2" fill="{COLORS[i]}"/>'
+            body += f'<rect x="28" y="{y+13.4}" width="{bar:.2f}" height=".8" rx=".4" fill="#f4ffff" opacity=".5"/>'
         if not total:
             body += text(28, 105, "暂无可统计的语言数据", muted)
         return svg(470, 410, theme, "全部项目的语言代码字节分布", body)
-    body = text(28, 35, "编程语言", fg, 18, 'font-weight="600"')
+    body = text(28, 35, "编程语言", fg, 18)
     body += text(28, 59, "全部项目 · GitHub Linguist 代码字节占比", muted, 12)
-    body += f'<circle cx="138" cy="163" r="65" fill="none" stroke="{border}" stroke-width="10"/>'
+    body += f'<circle cx="138" cy="163" r="65" fill="none" stroke="{border}" stroke-width="7"/>'
     offset = 0
+    perimeter = 2 * math.pi * 65
     for i, (name, count) in enumerate(items):
         fraction = count / total
-        perimeter = 2 * math.pi * 65
-        body += (
-            f'<circle cx="138" cy="163" r="65" fill="none" stroke="{COLORS[i]}" stroke-width="9" '
-            f'stroke-dasharray="{fraction*perimeter:.3f} {perimeter:.3f}" '
-            f'stroke-dashoffset="{-offset*perimeter:.3f}" transform="rotate(-90 138 163)" filter="url(#neon-glow)"/>'
-        )
-        body += (
-            f'<circle cx="138" cy="163" r="65" fill="none" stroke="#edffff" stroke-opacity=".75" stroke-width="1" '
-            f'stroke-dasharray="{fraction*perimeter:.3f} {perimeter:.3f}" '
-            f'stroke-dashoffset="{-offset*perimeter:.3f}" transform="rotate(-90 138 163)"/>'
-        )
+        dash = (f'stroke-dasharray="{fraction*perimeter:.3f} {perimeter:.3f}" '
+                f'stroke-dashoffset="{-offset*perimeter:.3f}" transform="rotate(-90 138 163)"')
+        body += (f'<circle cx="138" cy="163" r="65" fill="none" stroke="{COLORS[i]}" stroke-width="20" '
+                 f'opacity=".13" filter="url(#halo-wide)" {dash}/>')
+        body += (f'<circle cx="138" cy="163" r="65" fill="none" stroke="{COLORS[i]}" stroke-width="9" '
+                 f'opacity=".55" filter="url(#halo-mid)" {dash}/>')
+        body += (f'<circle cx="138" cy="163" r="65" fill="none" stroke="{COLORS[i]}" stroke-width="6" {dash}/>')
+        body += (f'<circle cx="138" cy="163" r="65" fill="none" stroke="#f4ffff" stroke-width="1.1" '
+                 f'opacity=".45" {dash}/>')
         offset += fraction
         y = 105 + i * 27
-        body += f'<circle cx="267" cy="{y-5}" r="5" fill="{COLORS[i]}"/>'
+        body += f'<circle cx="267" cy="{y-5}" r="8" fill="{COLORS[i]}" opacity=".2" filter="url(#halo-mid)"/>'
+        body += f'<circle cx="267" cy="{y-5}" r="4" fill="{COLORS[i]}"/>'
         body += text(282, y, name, COLORS[i])
         body += text(572, y, f"{fraction:.2%} · {byte_size(count)}", COLORS[i], 12, 'text-anchor="end"')
-    body += text(138, 163, byte_size(total), fg, 22, 'text-anchor="middle" font-weight="600"')
+    body += neon_text(138, 163, byte_size(total), fg, 22, 'text-anchor="middle"')
     body += text(138, 186, "code size", muted, 12, 'text-anchor="middle"')
     if not total:
         body += text(265, 153, "暂无可统计的语言数据", muted)
@@ -282,29 +309,40 @@ def trend_chart(days, theme, mobile=False):
     span = end_x - 62
     peak = max(4, max(days.values(), default=0))
     peak = int(math.ceil(peak / 4) * 4)
-    body = text(28, 36, "过去 30 天", fg, 18, 'font-weight="600"')
+    body = text(28, 36, "过去 30 天", fg, 18)
     body += text(28, 59, "GitHub 贡献日历 · 包括提交、PR、Issue 等贡献", muted, 12)
     for i in range(5):
         y = 214 - i * 32
         body += f'<path d="M 55 {y} H {width-30}" stroke="{border}"/>'
         body += text(43, y + 4, peak * i // 4, muted, 11, 'text-anchor="end"')
     points = []
+    dots = []
     for i, (day, count) in enumerate(days.items()):
         x, y = 62 + i * (span / 29), 214 - count / peak * 128
         points.append(f"{x:.2f},{y:.2f}")
-        body += f'<circle cx="{x:.2f}" cy="{y:.2f}" r="2.8" fill="#7ce9f5"><title>{day}: {count}</title></circle>'
+        dots.append(f'<circle cx="{x:.2f}" cy="{y:.2f}" r="6" fill="#7ce9f5" opacity=".14" '
+                    'filter="url(#halo-mid)"/>')
+        dots.append(f'<circle cx="{x:.2f}" cy="{y:.2f}" r="2.5" fill="#bffaff"><title>{day}: {count}</title></circle>')
         if i in (0, 7, 14, 21, 29):
             body += text(round(x, 2), 237, day[5:], muted, 11, 'text-anchor="middle"')
     body += f'<polygon points="62,214 {" ".join(points)} {end_x},214" fill="url(#area)"/>'
-    body += f'<polyline points="{" ".join(points)}" fill="none" stroke="url(#neon-line)" stroke-width="2.5" stroke-linejoin="round" filter="url(#neon-glow)"/>'
-    body += f'<polyline points="{" ".join(points)}" fill="none" stroke="#eaffff" stroke-width=".7" stroke-linejoin="round"/>'
+    joined = " ".join(points)
+    body += (f'<polyline points="{joined}" fill="none" stroke="url(#neon-line)" stroke-width="9" '
+             'opacity=".18" stroke-linejoin="round" filter="url(#halo-wide)"/>')
+    body += (f'<polyline points="{joined}" fill="none" stroke="url(#neon-line)" stroke-width="3.4" '
+             'opacity=".5" stroke-linejoin="round" filter="url(#halo-mid)"/>')
+    body += (f'<polyline points="{joined}" fill="none" stroke="url(#neon-line)" stroke-width="1.9" '
+             'stroke-linejoin="round"/>')
+    body += (f'<polyline points="{joined}" fill="none" stroke="#f4ffff" stroke-width=".5" '
+             'opacity=".55" stroke-linejoin="round"/>')
+    body += "".join(dots)
     return svg(width, height, theme, "过去三十天 GitHub 贡献趋势", body)
 
 
 def overview_chart(week, total, project_count, private_count, total_bytes, theme, mobile=False):
     """将真实统计渲染成紧凑的霓虹面板。"""
     _, fg, muted, border = THEMES[theme]
-    body = text(28, 35, "一点一滴，持续积累。", fg, 18, 'font-weight="600"')
+    body = text(28, 35, "一点一滴，持续积累。", fg, 18)
     body += text(28, 59, "过去 7 天贡献 + 当前项目快照", muted, 12)
     metrics = [
         (str(sum(week)), "近七天贡献", f"{sum(v > 0 for v in week)} / 7 活跃天"),
@@ -316,8 +354,8 @@ def overview_chart(week, total, project_count, private_count, total_bytes, theme
         x = 28 + (index % 2 if mobile else index) * 220
         y = (index // 2) * 130 if mobile else 0
         if not mobile and index:
-            body += f'<path d="M {x-16} 82 V 179" stroke="{border}"/>'
-        body += text(x, y + 120, value, COLORS[index % 2], 36, 'font-weight="600" letter-spacing="-1"')
+            body += f'<path d="M {x-16} 82 V 179" stroke="{border}" opacity=".6"/>'
+        body += neon_text(x, y + 120, value, COLORS[index % 2], 36, 'letter-spacing="-1"')
         body += text(x, y + 150, label, COLORS[index % 2], 14)
         body += text(x, y + 174, note, muted, 12)
     return svg(470 if mobile else 900, 335 if mobile else 206, theme, "开发活动与全部仓库统计", body)
@@ -352,20 +390,73 @@ def identity_panel(mobile=False, about=False):
             lines = [lines[0], "喜欢设计一些有意思的小游戏，", "也喜欢折腾好玩的小项目。",
                      "从小游戏开始，把想法一点点写成代码，", "也在每一次尝试中，学习把细节做好。",
                      "所知尚浅，保持好奇。", "欢迎指教，也欢迎一起交流学习。"]
-        body = text(28, 33, "关于我", "#7ce9f5", 17, 'font-weight="600"')
+        body = text(28, 33, "关于我", "#7ce9f5", 17)
         for i, line in enumerate(lines):
             body += text(28, 63 + i * 25, line, "#d4d9e5", 15 if mobile else 16)
         return svg(width, 246 if mobile else 169, "dark", "关于 Hublot", body)
-    body = text(width/2, 37, "GAMES. IDEAS. LITTLE EXPERIMENTS.", "#aeb6c9", 11 if mobile else 12,
-                'text-anchor="middle" letter-spacing="2"')
-    body += text(width/2, 104 if mobile else 109, "Hublot Cheung.", "#f2f7ff", 46 if mobile else 64,
-                 'text-anchor="middle" font-weight="600" letter-spacing="-2"')
-    body += text(width/2, 146 if mobile else 154, "A little slow, a little fast.", "#dce1ee", 21 if mobile else 24,
-                 'text-anchor="middle"')
-    body += text(width/2, 177 if mobile else 186, "Learning to build things worth playing.", "#aeb6c9", 12,
-                 'text-anchor="middle"')
-    body += text(width-28, 208 if mobile else 217, "© HUBLOT CHEUNG", "#8c96ac", 8, 'text-anchor="end"')
-    return svg(width, 235 if mobile else 244, "dark", "Hublot Cheung. A little slow, a little fast.", body)
+    head = (
+        '<linearGradient id="type" x2="0" y2="1"><stop stop-color="#fff"/>'
+        '<stop offset="1" stop-color="#c4c6ce"/></linearGradient>'
+        '<linearGradient id="line"><stop stop-color="#08090d" stop-opacity="0"/>'
+        '<stop offset=".25" stop-color="#73d7ed"/><stop offset=".52" stop-color="#b1a3ff"/>'
+        '<stop offset=".77" stop-color="#d39bbd"/><stop offset="1" stop-color="#08090d" stop-opacity="0"/>'
+        '</linearGradient>'
+        '<radialGradient id="blue"><stop stop-color="#48b9e0" stop-opacity=".18"/>'
+        '<stop offset="1" stop-color="#48b9e0" stop-opacity="0"/></radialGradient>'
+        '<radialGradient id="violet"><stop stop-color="#9364f0" stop-opacity=".2"/>'
+        '<stop offset="1" stop-color="#9364f0" stop-opacity="0"/></radialGradient>'
+        '<filter id="soft"><feGaussianBlur stdDeviation="8"/></filter>'
+        '<filter id="core"><feGaussianBlur stdDeviation="2"/></filter>'
+    )
+    if mobile:
+        return (
+            '<svg xmlns="http://www.w3.org/2000/svg" width="600" height="580" viewBox="0 0 600 580" '
+            'role="img" aria-labelledby="title">'
+            '<title id="title">Hublot Cheung. A little slow, a little fast.</title>'
+            f'<defs>{head}<clipPath id="clip"><rect width="600" height="580" rx="28"/></clipPath></defs>'
+            '<g clip-path="url(#clip)"><rect width="600" height="580" fill="#08090d"/>'
+            '<ellipse cx="320" cy="548" rx="280" ry="135" fill="url(#violet)"/>'
+            f'<g text-anchor="middle" font-family="{FONT}">'
+            '<text x="300" y="86" fill="#a0a1aa" font-size="13" letter-spacing="2.2">'
+            'GAMES. IDEAS. LITTLE EXPERIMENTS.</text>'
+            '<text x="300" y="205" fill="url(#type)" font-size="88" font-weight="600" letter-spacing="-3">Hublot</text>'
+            '<text x="300" y="300" fill="url(#type)" font-size="88" font-weight="600" letter-spacing="-3">Cheung.</text>'
+            '<text x="300" y="373" fill="#e2e2e9" font-size="27" letter-spacing="-.6">A little slow, a little fast.</text>'
+            '<text x="300" y="419" fill="#9a9ba6" font-size="15">Learning to build things worth playing.</text>'
+            '<text x="300" y="550" fill="#81838f" font-size="10" letter-spacing="1.5">© HUBLOT CHEUNG</text>'
+            '</g>'
+            '<path d="M 70 503 Q 300 454 530 503" stroke="url(#line)" stroke-width="16" opacity=".26" '
+            'filter="url(#soft)" fill="none"/>'
+            '<path d="M 70 503 Q 300 454 530 503" stroke="url(#line)" stroke-width="5.5" opacity=".5" '
+            'filter="url(#core)" fill="none"/>'
+            '<path d="M 70 503 Q 300 454 530 503" stroke="url(#line)" stroke-width="1.4" fill="none"/>'
+            '<path d="M 70 503 Q 300 454 530 503" stroke="#f4ffff" stroke-width=".5" opacity=".5" fill="none"/>'
+            '</g></svg>\n'
+        )
+    return (
+        '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="530" viewBox="0 0 1200 530" '
+        'role="img" aria-labelledby="title">'
+        '<title id="title">Hublot Cheung. A little slow, a little fast.</title>'
+        f'<defs>{head}<clipPath id="clip"><rect width="1200" height="530" rx="28"/></clipPath></defs>'
+        '<g clip-path="url(#clip)"><rect width="1200" height="530" fill="#08090d"/>'
+        '<ellipse cx="480" cy="501" rx="345" ry="124" fill="url(#blue)"/>'
+        '<ellipse cx="733" cy="500" rx="335" ry="147" fill="url(#violet)"/>'
+        f'<g text-anchor="middle" font-family="{FONT}">'
+        '<text x="600" y="107" fill="#a0a1aa" font-size="15" letter-spacing="3.5">'
+        'GAMES. IDEAS. LITTLE EXPERIMENTS.</text>'
+        '<text x="600" y="224" fill="url(#type)" font-size="92" font-weight="600" letter-spacing="-4">Hublot Cheung.</text>'
+        '<text x="600" y="298" fill="#e2e2e9" font-size="30" font-weight="400" letter-spacing="-.5">A little slow, a little fast.</text>'
+        '<text x="600" y="348" fill="#9a9ba6" font-size="17">Learning to build things worth playing.</text>'
+        '<text x="600" y="498" fill="#81838f" font-size="10" letter-spacing="1.5">© HUBLOT CHEUNG</text>'
+        '</g>'
+        '<path d="M 235 441 Q 600 391 965 441" stroke="url(#line)" stroke-width="18" opacity=".26" '
+        'filter="url(#soft)" fill="none"/>'
+        '<path d="M 235 441 Q 600 391 965 441" stroke="url(#line)" stroke-width="6" opacity=".5" '
+        'filter="url(#core)" fill="none"/>'
+        '<path d="M 235 441 Q 600 391 965 441" stroke="url(#line)" stroke-width="1.5" fill="none"/>'
+        '<path d="M 235 441 Q 600 391 965 441" stroke="#f4ffff" stroke-width=".5" opacity=".5" fill="none"/>'
+        '</g></svg>\n'
+    )
 
 
 def project_intro(projects):
@@ -434,38 +525,125 @@ def particle_effects(source):
     for i in range(count):
         birth = i / count
         x, y = motion_point(stops, birth)
-        last = motion_point(stops, max(0, birth - 1 / count))
-        # A stationary path segment fades after the head leaves it.
-        tail_id = f"tail{i}"
-        life = min(.85 / duration, 1 - birth)
-        start, end = birth * 100, (birth + life) * 100
+        start = birth * 100
         before = max(0, start - .001)
-        styles.append(f'@keyframes {tail_id}{{0%,{before:.4f}%{{opacity:0}}'
-                      f'{start:.4f}%{{opacity:.8}}{end:.4f}%,100%{{opacity:0}}}}')
-        marks.append(f'<path class="trail" d="M {last[0]:.2f} {last[1]:.2f} L {x:.2f} {y:.2f}" '
-                     f'fill="none" stroke="#70eeff" stroke-width="2" stroke-linecap="round" '
-                     f'style="opacity:0;animation:{tail_id} {duration}s linear infinite"/>')
-        for j in range(3):
+        # A short ring marks the exact cell being eaten.
+        ring_life = min(.42, duration * (1 - birth))
+        ring_end = (birth + ring_life / duration) * 100
+        styles.append(
+            f'@keyframes bite{i}{{0%,{before:.3f}%{{opacity:0;transform:scale(.25)}}'
+            f'{start:.3f}%{{opacity:.7;transform:scale(.45)}}'
+            f'{ring_end:.3f}%,100%{{opacity:0;transform:scale(3.6)}}}}'
+        )
+        marks.append(
+            f'<g transform="translate({x:.2f} {y:.2f})"><circle class="bite" r="2.4" fill="none" '
+            f'stroke="#bffaff" stroke-width=".8" style="opacity:0;animation:bite{i} {duration}s linear infinite"/></g>'
+        )
+        for j in range(5):
             name = f"spark{i}_{j}"
             angle = rng.uniform(0, math.tau)
-            speed = rng.uniform(20, 55)
+            speed = rng.uniform(18, 66)
             vx, vy = math.cos(angle) * speed, math.sin(angle) * speed
-            lifetime = min(rng.uniform(.5, .95), duration * (1 - birth))
+            lifetime = min(rng.uniform(1.0, 1.6), duration * (1 - birth))
             middle = (birth + lifetime * .3 / duration) * 100
             death = (birth + lifetime / duration) * 100
             dx, dy = vx * lifetime, vy * lifetime + 10 * lifetime**2
+            radius = rng.uniform(1.8, 3.4)
             styles.append(
                 f'@keyframes {name}{{0%,{before:.4f}%{{opacity:0;transform:translate(0px,0px) scale(.3)}}'
                 f'{start:.4f}%{{opacity:1;transform:translate(0px,0px) scale(1)}}'
-                f'{middle:.4f}%{{opacity:.8;transform:translate({dx*.3:.2f}px,{dy*.3:.2f}px) scale(.75)}}'
+                f'{middle:.4f}%{{opacity:.78;transform:translate({dx*.3:.2f}px,{dy*.3:.2f}px) scale(.7)}}'
                 f'{death:.4f}%,100%{{opacity:0;transform:translate({dx:.2f}px,{dy:.2f}px) scale(.05)}}}}'
             )
             marks.append(
-                f'<g transform="translate({x:.2f} {y:.2f})"><circle class="particle" r="{rng.uniform(1.3,2.6):.2f}" '
-                f'fill="{COLORS[(i+j)%3]}" data-born="{birth*duration:.4f}" data-life="{lifetime:.4f}" '
+                f'<g transform="translate({x:.2f} {y:.2f})"><circle class="particle" r="{radius:.2f}" '
+                f'fill="{COLORS[(i+j)%3] if j < 4 else "#eaffff"}" data-born="{birth*duration:.4f}" data-life="{lifetime:.4f}" '
                 f'style="opacity:0;animation:{name} {duration}s linear infinite"/></g>'
             )
-    return '<style>' + "".join(styles) + '</style><g id="snake-particles" aria-hidden="true" filter="url(#neon-glow)">' + "".join(marks) + '</g>'
+    return '<style>' + "".join(styles) + '</style><g id="snake-particles" aria-hidden="true">' + "".join(marks) + '</g>'
+
+
+SNAKE_BODY = 20
+SNAKE_GHOST = 6
+
+
+def snake_steps(source):
+    """Split the head path into real 16px cell steps; long glides become many cells."""
+    stops, duration = snake_motion(source)
+    if len(stops) < 2 or duration <= 0:
+        return [], 0
+    steps = [(stops[0][0], stops[0][1])]
+    for (a, pa), (b, pb) in zip(stops, stops[1:]):
+        distance = math.hypot(pb[0] - pa[0], pb[1] - pa[1])
+        divisions = max(1, int(round(distance / 16)))
+        for index in range(1, divisions + 1):
+            ratio = index / divisions
+            steps.append((round(a + (b - a) * ratio, 6),
+                          (round(pa[0] + (pb[0] - pa[0]) * ratio, 1),
+                           round(pa[1] + (pb[1] - pa[1]) * ratio, 1))))
+    return steps, duration
+
+
+def snake_body_layers(source):
+    """Draw head, growing body and a body-thick gradient tail from the same step timeline."""
+    steps, duration = snake_steps(source)
+    if len(steps) < SNAKE_BODY + SNAKE_GHOST:
+        return ""
+    count = len(steps)
+    styles, marks = [], []
+
+    def frames(offset):
+        return "".join(
+            f"{step[0]*100:.2f}%{{transform:translate({steps[max(0, i-offset)][1][0]:.1f}px,"
+            f"{steps[max(0, i-offset)][1][1]:.1f}px)}}"
+            for i, step in enumerate(steps)
+        )
+
+    def grow(name, born, visible=1):
+        if born > .01:
+            styles.append(f"@keyframes {name}{{0%,{max(0, born-.2):.2f}%{{opacity:0}}"
+                          f"{born:.2f}%,100%{{opacity:{visible}}}}}")
+        else:
+            styles.append(f"@keyframes {name}{{0%,100%{{opacity:{visible}}}}}")
+
+    styles.append(f"@keyframes snake-head{{{frames(0)}}}")
+    marks.append(
+        f'<g class="snake-head" style="animation:snake-head {duration}s linear infinite">'
+        '<rect x="-6.5" y="-6.5" width="13" height="13" rx="4" fill="#eaffff"/>'
+        '<rect x="-3" y="-3" width="6" height="6" rx="1.8" fill="#bffaff" opacity=".6"/>'
+        '</g>'
+    )
+    for k in range(1, SNAKE_BODY):
+        styles.append(f"@keyframes snake-body{k}{{{frames(k)}}}")
+        grow(f"snake-grow{k}", steps[max(0, k - 2)][0] * 100)
+        if k <= 3:
+            fill, alpha = "#dffcff", .96
+        elif k <= 8:
+            fill, alpha = "#7ce9f5", .92
+        elif k <= 13:
+            fill, alpha = "#b7a6ff", .86
+        else:
+            fill, alpha = "#efa6d0", max(.18, .84 - (k - 13) * .1)
+        marks.append(
+            f'<rect class="snake-cell" x="-6.5" y="-6.5" width="13" height="13" rx="3.2" fill="{fill}" '
+            f'fill-opacity="{alpha:.2f}" style="opacity:0;animation:snake-body{k} {duration}s linear infinite,'
+            f'snake-grow{k} {duration}s linear infinite"/>'
+        )
+    # The tail keeps the body width but fades through violet into the dark.
+    for j in range(SNAKE_GHOST):
+        offset = SNAKE_BODY + j
+        styles.append(f"@keyframes snake-ghost{j}{{{frames(offset)}}}")
+        born = steps[min(count - 1, offset)][0] * 100
+        alpha = max(.05, .34 - j * .048)
+        grow(f"snake-fade{j}", born, f"{alpha:.3f}")
+        fill = "#efa6d0" if j >= SNAKE_GHOST - 3 else "#b7a6ff"
+        marks.append(
+            f'<rect class="snake-ghost" x="-6.5" y="-6.5" width="13" height="13" rx="3.2" fill="{fill}" '
+            f'style="opacity:0;animation:snake-ghost{j} {duration}s linear infinite,'
+            f'snake-fade{j} {duration}s linear infinite"/>'
+        )
+    return ("<style>" + "".join(styles) + "</style>"
+            '<g class="snake-body-layer" aria-hidden="true">' + "".join(marks) + "</g>")
 
 
 def replace_section(original, name, body):
@@ -498,14 +676,16 @@ def skin_snake(source, days=None, mobile=False):
     for key, value in palette.items():
         source = re.sub(rf"(--{key}\s*:)[^;}}]+", rf"\g<1>{value}", source)
     effects = particle_effects(source)
-    source = source.replace('<rect class="s s0"', effects + '<rect class="s s0"', 1) if 'class="s s0"' in source else source.replace("</svg>", effects + "</svg>")
+    body_layer = snake_body_layers(source)
+    source = source.replace("</svg>", body_layer + effects + "</svg>")
     source = source.replace("</svg>", (
-        '<style>.s{filter:url(#neon-glow);stroke:#d9fcff;stroke-width:.45px}.s.s0{fill:#d9fcff}'
+        '<style>.s{opacity:0;filter:none;stroke:none}.u{height:3px;opacity:.38}'
         '@media(prefers-reduced-motion:reduce){.s,.c,.u{animation:none!important}'
-        '#snake-particles{display:none}.particle,.trail{animation:none!important}}</style></svg>'
+        '.snake-cell,.snake-ghost,.snake-head{animation:none!important;opacity:0}'
+        '#snake-particles{display:none}.particle,.bite{animation:none!important}}</style></svg>'
     ))
     width, height = (470, 430) if mobile else (900, 425)
-    body = text(28, 36, "贡献贪吃蛇", "#e8eaf4", 19, 'font-weight="600"')
+    body = text(28, 36, "贡献贪吃蛇", "#e8eaf4", 19)
     body += text(28, 60, "NEON PARTICLE / 霓虹粒子轨迹", "#b7bbce", 12)
     if days:
         counts = list(days.values())
@@ -513,7 +693,7 @@ def skin_snake(source, days=None, mobile=False):
                    (max(counts, default=0), "近 30 天单日最高")]
         for i, (value, label) in enumerate(metrics):
             x = 28 + i * (148 if mobile else 285)
-            body += text(x, 107, value, COLORS[i], 30, 'font-weight="600"')
+            body += neon_text(x, 107, value, COLORS[i], 30)
             body += text(x, 133, label, "#d0d3e2", 12 if mobile else 14)
         body += text(28, 159, f"{min(days)} — {max(days)} · UTC", "#b7bbce", 12)
     body += text(28, 190, "过去一年 · 公开贡献格子", "#d0d3e2", 12)
@@ -620,7 +800,8 @@ def generate(public, projects, unavailable, languages, calendar, now, all_reposi
     result = replace_section(result, "PROFILE", block)
     if "<!-- IDENTITY:START -->" in original:
         result = replace_section(result, "IDENTITY", picture(
-            "identity", "Hublot Cheung. A little slow, a little fast.", 900, versions))
+            "identity", "Hublot Cheung — 初级开发者，喜欢小游戏和有趣的小项目。A little slow, a little fast.",
+            "100%", versions))
     if "<!-- ABOUT:START -->" in original:
         result = replace_section(result, "ABOUT", picture(
             "about", "你好，我是 Hublot，一名软件开发初学者。喜欢设计一些有意思的小游戏，也喜欢折腾好玩的小项目。"

@@ -1,9 +1,9 @@
 <!-- IDENTITY:START -->
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="images/identity-mobile-dark.svg?v=d1806cabcf7b">
-  <source media="(max-width: 600px)" srcset="images/identity-mobile-light.svg?v=d1806cabcf7b">
-  <source media="(prefers-color-scheme: dark)" srcset="images/identity-dark.svg?v=3fa8fe39d7ca">
-  <img src="images/identity-light.svg?v=3fa8fe39d7ca" alt="Hublot Cheung. A little slow, a little fast." width="900">
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="images/identity-mobile-dark.svg?v=46f55d2e4927">
+  <source media="(max-width: 600px)" srcset="images/identity-mobile-light.svg?v=46f55d2e4927">
+  <source media="(prefers-color-scheme: dark)" srcset="images/identity-dark.svg?v=115c7661fbbb">
+  <img src="images/identity-light.svg?v=115c7661fbbb" alt="Hublot Cheung — 初级开发者，喜欢小游戏和有趣的小项目。A little slow, a little fast." width="100%">
 </picture>
 <!-- IDENTITY:END -->
 
@@ -15,10 +15,10 @@
 
 <!-- ABOUT:START -->
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="images/about-mobile-dark.svg?v=febdb9d26cc7">
-  <source media="(max-width: 600px)" srcset="images/about-mobile-light.svg?v=febdb9d26cc7">
-  <source media="(prefers-color-scheme: dark)" srcset="images/about-dark.svg?v=086d0e3eb42d">
-  <img src="images/about-light.svg?v=086d0e3eb42d" alt="你好，我是 Hublot，一名软件开发初学者。喜欢设计一些有意思的小游戏，也喜欢折腾好玩的小项目。从小游戏开始，把想法一点点写成代码，也在每一次尝试中，学习把细节做好。所知尚浅，保持好奇。欢迎指教，也欢迎一起交流学习。" width="900">
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="images/about-mobile-dark.svg?v=81fb1f506899">
+  <source media="(max-width: 600px)" srcset="images/about-mobile-light.svg?v=81fb1f506899">
+  <source media="(prefers-color-scheme: dark)" srcset="images/about-dark.svg?v=e7ed750ac340">
+  <img src="images/about-light.svg?v=e7ed750ac340" alt="你好，我是 Hublot，一名软件开发初学者。喜欢设计一些有意思的小游戏，也喜欢折腾好玩的小项目。从小游戏开始，把想法一点点写成代码，也在每一次尝试中，学习把细节做好。所知尚浅，保持好奇。欢迎指教，也欢迎一起交流学习。" width="900">
 </picture>
 <!-- ABOUT:END -->
 
@@ -40,33 +40,33 @@
 ## 开发记录
 
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="images/overview-mobile-dark.svg?v=910cc80c0c88">
-  <source media="(max-width: 600px)" srcset="images/overview-mobile-light.svg?v=910cc80c0c88">
-  <source media="(prefers-color-scheme: dark)" srcset="images/overview-dark.svg?v=3f67594b6886">
-  <img src="images/overview-light.svg?v=3f67594b6886" alt="过去七天贡献 46 次，活跃 5 天；7 个仓库，2 个私有；6 个项目；代码 10.7 MB" width="900">
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="images/overview-mobile-dark.svg?v=82c35b720d03">
+  <source media="(max-width: 600px)" srcset="images/overview-mobile-light.svg?v=82c35b720d03">
+  <source media="(prefers-color-scheme: dark)" srcset="images/overview-dark.svg?v=483ee3e5f00c">
+  <img src="images/overview-light.svg?v=483ee3e5f00c" alt="过去七天贡献 45 次，活跃 5 天；7 个仓库，2 个私有；6 个项目；代码 10.7 MB" width="900">
 </picture>
 
 2026-12-16 — 2026-12-22 · UTC
 
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="images/languages-mobile-dark.svg?v=a1e3cdf4fcb8">
-  <source media="(max-width: 600px)" srcset="images/languages-mobile-light.svg?v=a1e3cdf4fcb8">
-  <source media="(prefers-color-scheme: dark)" srcset="images/languages-dark.svg?v=eb87bd3a4aea">
-  <img src="images/languages-light.svg?v=eb87bd3a4aea" alt="全部项目的语言代码字节分布：TypeScript                     5.4 MB  ██████████░░░░░░░░░░  50.30%；JavaScript                     3.9 MB  ███████░░░░░░░░░░░░░  36.77%；Vue                          979.3 KB  ██░░░░░░░░░░░░░░░░░░   9.19%；CSS                          296.5 KB  █░░░░░░░░░░░░░░░░░░░   2.78%；HTML                          47.9 KB  ░░░░░░░░░░░░░░░░░░░░   0.45%；其他语言                          55.3 KB  ░░░░░░░░░░░░░░░░░░░░   0.52%" width="900">
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="images/languages-mobile-dark.svg?v=c0e54f92e3b6">
+  <source media="(max-width: 600px)" srcset="images/languages-mobile-light.svg?v=c0e54f92e3b6">
+  <source media="(prefers-color-scheme: dark)" srcset="images/languages-dark.svg?v=79d0842805b8">
+  <img src="images/languages-light.svg?v=79d0842805b8" alt="全部项目的语言代码字节分布：TypeScript                     5.4 MB  ██████████░░░░░░░░░░  50.30%；JavaScript                     3.9 MB  ███████░░░░░░░░░░░░░  36.77%；Vue                          979.3 KB  ██░░░░░░░░░░░░░░░░░░   9.19%；CSS                          296.5 KB  █░░░░░░░░░░░░░░░░░░░   2.78%；HTML                          47.9 KB  ░░░░░░░░░░░░░░░░░░░░   0.45%；其他语言                          55.3 KB  ░░░░░░░░░░░░░░░░░░░░   0.52%" width="900">
 </picture>
 
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="images/contributions-mobile-dark.svg?v=3066b6c36e76">
-  <source media="(max-width: 600px)" srcset="images/contributions-mobile-light.svg?v=3066b6c36e76">
-  <source media="(prefers-color-scheme: dark)" srcset="images/contributions-dark.svg?v=9e87c14cf3bd">
-  <img src="images/contributions-light.svg?v=9e87c14cf3bd" alt="过去三十天 GitHub 贡献趋势" width="900">
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="images/contributions-mobile-dark.svg?v=5e807fa62da1">
+  <source media="(max-width: 600px)" srcset="images/contributions-mobile-light.svg?v=5e807fa62da1">
+  <source media="(prefers-color-scheme: dark)" srcset="images/contributions-dark.svg?v=c64e087a3c3a">
+  <img src="images/contributions-light.svg?v=c64e087a3c3a" alt="过去三十天 GitHub 贡献趋势" width="900">
 </picture>
 
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="images/snake-mobile-dark.svg?v=8b7a4eae1c1a">
-  <source media="(max-width: 600px)" srcset="images/snake-mobile-light.svg?v=1abdf47721bf">
-  <source media="(prefers-color-scheme: dark)" srcset="images/snake-dark.svg?v=4b78185c2cbe">
-  <img src="images/snake-light.svg?v=93ecd5effe4a" alt="GitHub 霓虹粒子贡献贪吃蛇；近30天贡献 190，活跃 18 天，单日最高 46。年度公开格子与近30天统计口径不同。" width="900">
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="images/snake-mobile-dark.svg?v=f51085274a12">
+  <source media="(max-width: 600px)" srcset="images/snake-mobile-light.svg?v=751b1ff262b5">
+  <source media="(prefers-color-scheme: dark)" srcset="images/snake-dark.svg?v=de149d8a1a6c">
+  <img src="images/snake-light.svg?v=e48e4546853a" alt="GitHub 霓虹粒子贡献贪吃蛇；近30天贡献 189，活跃 18 天，单日最高 46。年度公开格子与近30天统计口径不同。" width="900">
 </picture>
 
 ## 一起交流
@@ -79,5 +79,5 @@
 
 ---
 
-**最后更新**：2026年12月22日 18:01 (UTC+8)
+**最后更新**：2026年12月22日 17:46 (UTC+8)
 <!-- PROFILE:END -->
