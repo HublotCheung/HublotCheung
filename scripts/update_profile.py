@@ -4,7 +4,7 @@
 import argparse
 from collections import Counter
 from datetime import datetime, timedelta, timezone
-from html import escape
+from html import escape, unescape
 from html.parser import HTMLParser
 import hashlib
 import json
@@ -12,6 +12,7 @@ import math
 import os
 from pathlib import Path
 import re
+import random
 import time
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
@@ -198,25 +199,30 @@ def svg(width, height, theme, title, body):
         f'viewBox="0 0 {width} {height}" role="img" aria-labelledby="title">'
         f'<title id="title">{escape(title)}</title>'
         '<defs>'
-        '<radialGradient id="aura-cyan"><stop stop-color="#36bdd9" stop-opacity=".19"/>'
+        '<radialGradient id="aura-cyan"><stop stop-color="#36bdd9" stop-opacity=".035"/>'
         '<stop offset="1" stop-color="#36bdd9" stop-opacity="0"/></radialGradient>'
-        '<radialGradient id="aura-violet"><stop stop-color="#946af0" stop-opacity=".22"/>'
+        '<radialGradient id="aura-violet"><stop stop-color="#946af0" stop-opacity=".04"/>'
         '<stop offset="1" stop-color="#946af0" stop-opacity="0"/></radialGradient>'
-        '<linearGradient id="neon-line"><stop stop-color="#7ce9f5"/>'
+        f'<linearGradient id="neon-line" gradientUnits="userSpaceOnUse" x1="28" y1="0" x2="{width-28}" y2="0"><stop stop-color="#3eeaff"/>'
         '<stop offset=".55" stop-color="#b7a6ff"/><stop offset="1" stop-color="#efa6d0"/></linearGradient>'
         '<linearGradient id="area" x1="0" y1="0" x2="0" y2="1">'
         '<stop stop-color="#7ce9f5" stop-opacity=".22"/><stop offset="1" stop-color="#b7a6ff" stop-opacity="0"/></linearGradient>'
         '<filter id="neon-glow" x="-100%" y="-100%" width="300%" height="300%">'
-        '<feGaussianBlur stdDeviation="3" result="blur"/><feMerge>'
+        '<feGaussianBlur stdDeviation="1.4" result="blur"/><feMerge>'
         '<feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>'
+        f'<filter id="tube-halo" filterUnits="userSpaceOnUse" x="0" y="0" width="{width}" height="{height}">'
+        '<feGaussianBlur stdDeviation="3"/></filter>'
         f'<clipPath id="panel-clip"><rect width="{width}" height="{height}" rx="22"/></clipPath>'
         '</defs>'
         '<g clip-path="url(#panel-clip)">'
         f'<rect width="{width}" height="{height}" rx="22" fill="{bg}"/>'
         f'<ellipse cx="{width*.3}" cy="{height}" rx="{width*.52}" ry="{height*.8}" fill="url(#aura-cyan)"/>'
         f'<ellipse cx="{width*.8}" cy="{height*.92}" rx="{width*.46}" ry="{height*.9}" fill="url(#aura-violet)"/>'
-        f'<path d="M {width*.12} {height-1} Q {width*.5} {height-18} {width*.88} {height-1}" '
-        'fill="none" stroke="url(#neon-line)" stroke-width="1" opacity=".65"/>'
+        f'<path d="M 28 {height-12} H {width-28}" '
+        'fill="none" stroke="url(#neon-line)" stroke-width="4" opacity=".55" filter="url(#tube-halo)"/>'
+        f'<path d="M 28 {height-12} H {width-28}" '
+        'fill="none" stroke="url(#neon-line)" stroke-width="1.7"/>'
+        f'<path d="M 28 {height-12} H {width-28}" fill="none" stroke="#eaffff" stroke-width=".5" opacity=".85"/>'
         '</g>'
         f'<rect x=".5" y=".5" width="{width-1}" height="{height-1}" rx="22" fill="none" stroke="#282a38"/>'
         '<g font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,PingFang SC,Microsoft YaHei,sans-serif">'
@@ -242,15 +248,20 @@ def language_chart(languages, theme, mobile=False):
         return svg(470, 410, theme, "全部项目的语言代码字节分布", body)
     body = text(28, 35, "编程语言", fg, 18, 'font-weight="600"')
     body += text(28, 59, "全部项目 · GitHub Linguist 代码字节占比", muted, 12)
-    body += f'<circle cx="138" cy="163" r="65" fill="none" stroke="{border}" stroke-width="25"/>'
+    body += f'<circle cx="138" cy="163" r="65" fill="none" stroke="{border}" stroke-width="10"/>'
     offset = 0
     for i, (name, count) in enumerate(items):
         fraction = count / total
         perimeter = 2 * math.pi * 65
         body += (
-            f'<circle cx="138" cy="163" r="65" fill="none" stroke="{COLORS[i]}" stroke-width="25" '
+            f'<circle cx="138" cy="163" r="65" fill="none" stroke="{COLORS[i]}" stroke-width="9" '
             f'stroke-dasharray="{fraction*perimeter:.3f} {perimeter:.3f}" '
             f'stroke-dashoffset="{-offset*perimeter:.3f}" transform="rotate(-90 138 163)" filter="url(#neon-glow)"/>'
+        )
+        body += (
+            f'<circle cx="138" cy="163" r="65" fill="none" stroke="#edffff" stroke-opacity=".75" stroke-width="1" '
+            f'stroke-dasharray="{fraction*perimeter:.3f} {perimeter:.3f}" '
+            f'stroke-dashoffset="{-offset*perimeter:.3f}" transform="rotate(-90 138 163)"/>'
         )
         offset += fraction
         y = 105 + i * 27
@@ -286,6 +297,7 @@ def trend_chart(days, theme, mobile=False):
             body += text(round(x, 2), 237, day[5:], muted, 11, 'text-anchor="middle"')
     body += f'<polygon points="62,214 {" ".join(points)} {end_x},214" fill="url(#area)"/>'
     body += f'<polyline points="{" ".join(points)}" fill="none" stroke="url(#neon-line)" stroke-width="2.5" stroke-linejoin="round" filter="url(#neon-glow)"/>'
+    body += f'<polyline points="{" ".join(points)}" fill="none" stroke="#eaffff" stroke-width=".7" stroke-linejoin="round"/>'
     return svg(width, height, theme, "过去三十天 GitHub 贡献趋势", body)
 
 
@@ -305,7 +317,7 @@ def overview_chart(week, total, project_count, private_count, total_bytes, theme
         y = (index // 2) * 130 if mobile else 0
         if not mobile and index:
             body += f'<path d="M {x-16} 82 V 179" stroke="{border}"/>'
-        body += text(x, y + 120, value, COLORS[index % 2], 36, 'font-weight="500" letter-spacing="-1" filter="url(#neon-glow)"')
+        body += text(x, y + 120, value, COLORS[index % 2], 36, 'font-weight="600" letter-spacing="-1"')
         body += text(x, y + 150, label, COLORS[index % 2], 14)
         body += text(x, y + 174, note, muted, 12)
     return svg(470 if mobile else 900, 335 if mobile else 206, theme, "开发活动与全部仓库统计", body)
@@ -327,6 +339,35 @@ def picture(stem, alt, width, versions):
     )
 
 
+def identity_panel(mobile=False, about=False):
+    width = 470 if mobile else 900
+    if about:
+        lines = [
+            "你好，我是 Hublot，一名软件开发初学者。",
+            "喜欢设计一些有意思的小游戏，也喜欢折腾好玩的小项目。",
+            "从小游戏开始，把想法一点点写成代码，也在每一次尝试中，学习把细节做好。",
+            "所知尚浅，保持好奇。欢迎指教，也欢迎一起交流学习。",
+        ]
+        if mobile:
+            lines = [lines[0], "喜欢设计一些有意思的小游戏，", "也喜欢折腾好玩的小项目。",
+                     "从小游戏开始，把想法一点点写成代码，", "也在每一次尝试中，学习把细节做好。",
+                     "所知尚浅，保持好奇。", "欢迎指教，也欢迎一起交流学习。"]
+        body = text(28, 33, "关于我", "#7ce9f5", 17, 'font-weight="600"')
+        for i, line in enumerate(lines):
+            body += text(28, 63 + i * 25, line, "#d4d9e5", 15 if mobile else 16)
+        return svg(width, 246 if mobile else 169, "dark", "关于 Hublot", body)
+    body = text(width/2, 37, "GAMES. IDEAS. LITTLE EXPERIMENTS.", "#aeb6c9", 11 if mobile else 12,
+                'text-anchor="middle" letter-spacing="2"')
+    body += text(width/2, 104 if mobile else 109, "Hublot Cheung.", "#f2f7ff", 46 if mobile else 64,
+                 'text-anchor="middle" font-weight="600" letter-spacing="-2"')
+    body += text(width/2, 146 if mobile else 154, "A little slow, a little fast.", "#dce1ee", 21 if mobile else 24,
+                 'text-anchor="middle"')
+    body += text(width/2, 177 if mobile else 186, "Learning to build things worth playing.", "#aeb6c9", 12,
+                 'text-anchor="middle"')
+    body += text(width-28, 208 if mobile else 217, "© HUBLOT CHEUNG", "#8c96ac", 8, 'text-anchor="end"')
+    return svg(width, 235 if mobile else 244, "dark", "Hublot Cheung. A little slow, a little fast.", body)
+
+
 def project_intro(projects):
     links = []
     for repo in sorted(projects, key=lambda r: r["name"].lower()):
@@ -339,7 +380,7 @@ def project_intro(projects):
     if not links:
         return "在小项目中练习交互、琢磨规则，也慢慢积累自己的开发经验。"
     intro = "在 " + "、".join(links) + " 中，\n练习交互、琢磨规则，也慢慢积累自己的开发经验。"
-    rows = []
+    rows = ['<table width="100%">']
     games = {"cinderwake", "iron-veil", "steel-frontier"}
     for repo in sorted(projects, key=lambda r: r["name"].lower()):
         if (repo.get("private") or repo.get("fork") or repo.get("archived")
@@ -349,9 +390,82 @@ def project_intro(projects):
         name = name.replace("[", "&#91;").replace("]", "&#93;")
         source = f'https://github.com/{repo["full_name"]}'
         play = f'[点击即玩 ↗](https://hublotcheung.github.io/{repo["name"]}/)' if repo["name"] in games else "探索小项目"
-        suffix = f"　{play}" if repo["name"] in games else ""
-        rows.append(f"**[{name}]({source})**{suffix}")
-    return intro + "\n\n" + "\n\n".join(rows)
+        destination = f'https://hublotcheung.github.io/{repo["name"]}/' if repo["name"] in games else source
+        action = "点击即玩 ↗" if repo["name"] in games else "探索小项目 ↗"
+        rows.append(f'<tr><td width="65%"><a href="{source}">{name}</a></td>'
+                    f'<td><a href="{destination}">{action}</a></td></tr>')
+    return intro + "\n\n" + "\n".join(rows + ["</table>"])
+
+
+def snake_motion(source):
+    """Read grouped CSS time stops, sort chronologically and retain the loop endpoint."""
+    match = re.search(r"@keyframes s0\{(.*?)\}\.s\.s0", source, re.S)
+    duration = re.search(r"\.s\{[^}]*?([\d.]+)ms", source)
+    if not match or not duration:
+        return [], 0
+    stops = {}
+    for selectors, x, y in re.findall(
+        r"([\d.% ,]+)\{transform:translate\(([-\d.]+)px,([-\d.]+)px\)\}", match.group(1)
+    ):
+        for value in re.findall(r"([\d.]+)%", selectors):
+            stops[float(value) / 100] = (float(x) + 8, float(y) + 8)
+    if not stops:
+        return [], 0
+    stops.setdefault(1.0, stops[min(stops)])
+    return sorted(stops.items()), float(duration.group(1)) / 1000
+
+
+def motion_point(stops, phase):
+    for (a, start), (b, end) in zip(stops, stops[1:]):
+        if a <= phase <= b:
+            blend = (phase - a) / (b - a)
+            return tuple(start[j] + (end[j] - start[j]) * blend for j in (0, 1))
+    return stops[-1][1]
+
+
+def particle_effects(source):
+    """Emit at sampled world positions; each spark has its own velocity and lifetime."""
+    stops, duration = snake_motion(source)
+    if not stops:
+        return '<g id="snake-particles"/>'
+    rng = random.Random(7426)
+    styles, marks = [], []
+    count = max(1, math.ceil(duration / .12))
+    for i in range(count):
+        birth = i / count
+        x, y = motion_point(stops, birth)
+        last = motion_point(stops, max(0, birth - 1 / count))
+        # A stationary path segment fades after the head leaves it.
+        tail_id = f"tail{i}"
+        life = min(.85 / duration, 1 - birth)
+        start, end = birth * 100, (birth + life) * 100
+        before = max(0, start - .001)
+        styles.append(f'@keyframes {tail_id}{{0%,{before:.4f}%{{opacity:0}}'
+                      f'{start:.4f}%{{opacity:.8}}{end:.4f}%,100%{{opacity:0}}}}')
+        marks.append(f'<path class="trail" d="M {last[0]:.2f} {last[1]:.2f} L {x:.2f} {y:.2f}" '
+                     f'fill="none" stroke="#70eeff" stroke-width="2" stroke-linecap="round" '
+                     f'style="opacity:0;animation:{tail_id} {duration}s linear infinite"/>')
+        for j in range(3):
+            name = f"spark{i}_{j}"
+            angle = rng.uniform(0, math.tau)
+            speed = rng.uniform(20, 55)
+            vx, vy = math.cos(angle) * speed, math.sin(angle) * speed
+            lifetime = min(rng.uniform(.5, .95), duration * (1 - birth))
+            middle = (birth + lifetime * .3 / duration) * 100
+            death = (birth + lifetime / duration) * 100
+            dx, dy = vx * lifetime, vy * lifetime + 10 * lifetime**2
+            styles.append(
+                f'@keyframes {name}{{0%,{before:.4f}%{{opacity:0;transform:translate(0px,0px) scale(.3)}}'
+                f'{start:.4f}%{{opacity:1;transform:translate(0px,0px) scale(1)}}'
+                f'{middle:.4f}%{{opacity:.8;transform:translate({dx*.3:.2f}px,{dy*.3:.2f}px) scale(.75)}}'
+                f'{death:.4f}%,100%{{opacity:0;transform:translate({dx:.2f}px,{dy:.2f}px) scale(.05)}}}}'
+            )
+            marks.append(
+                f'<g transform="translate({x:.2f} {y:.2f})"><circle class="particle" r="{rng.uniform(1.3,2.6):.2f}" '
+                f'fill="{COLORS[(i+j)%3]}" data-born="{birth*duration:.4f}" data-life="{lifetime:.4f}" '
+                f'style="opacity:0;animation:{name} {duration}s linear infinite"/></g>'
+            )
+    return '<style>' + "".join(styles) + '</style><g id="snake-particles" aria-hidden="true" filter="url(#neon-glow)">' + "".join(marks) + '</g>'
 
 
 def replace_section(original, name, body):
@@ -366,6 +480,9 @@ def skin_snake(source, days=None, mobile=False):
     previous = re.search(r"<!--SNAKE:START-->(.*?)<!--SNAKE:END-->", source, re.S)
     if previous:
         source = previous.group(1)
+    metadata = re.search(r'<metadata id="snake-source">(.*?)</metadata>', source, re.S)
+    if metadata:
+        source = unescape(metadata.group(1))
     source = re.sub(r'<rect id="profile-snake-background"[^>]*/>', "", source)
     palette = {
         "cb": "#303343", "cs": "#7ce9f5", "ce": "#171c28", "c0": "#171c28",
@@ -380,27 +497,12 @@ def skin_snake(source, days=None, mobile=False):
     raw = source
     for key, value in palette.items():
         source = re.sub(rf"(--{key}\s*:)[^;}}]+", rf"\g<1>{value}", source)
-    # Reuse the head's exact CSS keyframes, with time delays for a true moving trail.
-    effects = '<g id="snake-particles" aria-hidden="true">'
-    head = re.search(r'<rect\b[^>]*class="s s0"[^>]*/>', source)
-    if head:
-        for i in range(8, 0, -1):
-            effects += re.sub(
-                r'class="s s0"',
-                f'class="s s0 trail" style="animation-delay:{i*70}ms;opacity:{.3-i*.025:.3f};fill:#b7a6ff"',
-                head.group(0),
-            )
-        for i in range(12):
-            dx, dy = (i * 7 % 27) - 6, (i * 11 % 29) - 7
-            effects += (
-                f'<g class="s s0 particle" style="animation-delay:{80+i*55}ms;opacity:{.75-i*.04:.2f}">'
-                f'<circle cx="{dx}" cy="{dy}" r="{1+i%3*.35}" fill="{COLORS[i%3]}"/></g>'
-            )
-    effects += '</g>'
-    source = source.replace("</svg>", effects + (
-        '<style>.s{filter:url(#neon-glow)}.s.s0:not(.trail):not(.particle){fill:#d9fcff}'
+    effects = particle_effects(source)
+    source = source.replace('<rect class="s s0"', effects + '<rect class="s s0"', 1) if 'class="s s0"' in source else source.replace("</svg>", effects + "</svg>")
+    source = source.replace("</svg>", (
+        '<style>.s{filter:url(#neon-glow);stroke:#d9fcff;stroke-width:.45px}.s.s0{fill:#d9fcff}'
         '@media(prefers-reduced-motion:reduce){.s,.c,.u{animation:none!important}'
-        '#snake-particles{display:none}}</style></svg>'
+        '#snake-particles{display:none}.particle,.trail{animation:none!important}}</style></svg>'
     ))
     width, height = (470, 430) if mobile else (900, 425)
     body = text(28, 36, "贡献贪吃蛇", "#e8eaf4", 19, 'font-weight="600"')
@@ -422,7 +524,7 @@ def skin_snake(source, days=None, mobile=False):
         f'viewBox="{viewbox.group(1)}" xmlns="http://www.w3.org/2000/svg">'
     ), source, count=1)
     # Keep a non-rendered original for exact repeatable restyling, including upstream CSS.
-    body += f'<defs><!--SNAKE:START-->{raw}<!--SNAKE:END--></defs>' + source
+    body += f'<metadata id="snake-source">{escape(raw)}</metadata>' + source
     footer = 327 if mobile else 391
     body += text(28, footer, "贡献强度", "#d0d3e2", 12)
     body += text(98, footer, "低", "#b7bbce", 12)
@@ -446,6 +548,10 @@ def generate(public, projects, unavailable, languages, calendar, now, all_reposi
     days = {day: calendar[day] for day in dates}
     rendered = {}
     for theme in THEMES:
+        for mobile in (False, True):
+            suffix = "-mobile" if mobile else ""
+            rendered[f"identity{suffix}-{theme}.svg"] = identity_panel(mobile)
+            rendered[f"about{suffix}-{theme}.svg"] = identity_panel(mobile, about=True)
         rendered[f"languages-{theme}.svg"] = language_chart(languages, theme)
         rendered[f"contributions-{theme}.svg"] = trend_chart(days, theme)
         rendered[f"languages-mobile-{theme}.svg"] = language_chart(languages, theme, mobile=True)
@@ -483,9 +589,7 @@ def generate(public, projects, unavailable, languages, calendar, now, all_reposi
             f'{"█" * filled}{"░" * (20 - filled)}  {amount / total_bytes:6.2%}'
         )
     language_text = "\n".join(language_rows) or "暂无 GitHub 可识别的语言数据。"
-    block = f"""<br>
-
-## 开发记录
+    block = f"""## 开发记录
 
 {picture("overview", f"过去七天贡献 {sum(week)} 次，活跃 {sum(v > 0 for v in week)} 天；{total_repositories} 个仓库，{private_count} 个私有；{project_count} 个项目；代码 {byte_size(total_bytes)}", 900, versions)}
 
@@ -498,8 +602,6 @@ def generate(public, projects, unavailable, languages, calendar, now, all_reposi
     if (ROOT / "images/snake-light.svg").exists() and (ROOT / "images/snake-dark.svg").exists():
         block += f'\n{picture("snake", f"GitHub 霓虹粒子贡献贪吃蛇；近30天贡献 {sum(days.values())}，活跃 {sum(v > 0 for v in days.values())} 天，单日最高 {max(days.values())}。年度公开格子与近30天统计口径不同。", 900, versions)}\n'
     block += f"""
-<br>
-
 ## 一起交流
 
 欢迎小伙伴们一起互相交流学习。试玩、翻翻源码，也欢迎在项目里留下想法。
@@ -516,6 +618,14 @@ def generate(public, projects, unavailable, languages, calendar, now, all_reposi
     original = readme_path.read_text(encoding="utf-8")
     result = replace_section(original, "PROJECTS", project_intro(projects))
     result = replace_section(result, "PROFILE", block)
+    if "<!-- IDENTITY:START -->" in original:
+        result = replace_section(result, "IDENTITY", picture(
+            "identity", "Hublot Cheung. A little slow, a little fast.", 900, versions))
+    if "<!-- ABOUT:START -->" in original:
+        result = replace_section(result, "ABOUT", picture(
+            "about", "你好，我是 Hublot，一名软件开发初学者。喜欢设计一些有意思的小游戏，也喜欢折腾好玩的小项目。"
+            "从小游戏开始，把想法一点点写成代码，也在每一次尝试中，学习把细节做好。"
+            "所知尚浅，保持好奇。欢迎指教，也欢迎一起交流学习。", 900, versions))
     snapshot = {
         "updated_at": now.astimezone(timezone.utc).isoformat(),
         "public_repositories": len(public),

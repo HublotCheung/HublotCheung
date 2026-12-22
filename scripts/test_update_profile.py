@@ -181,6 +181,28 @@ class ProfileTests(unittest.TestCase):
         self.assertIn('viewBox="0 0 470 430"', updated)
         ElementTree.fromstring(updated)
 
+    def test_particles_emit_from_path_then_move_and_expire_independently(self):
+        source = (
+            '<style>.s{animation:none linear 2000ms infinite}'
+            '@keyframes s0{0%,100%{transform:translate(0px,0px)}'
+            '50%{transform:translate(100px,0px)}}'
+            '.s.s0{animation-name:s0}</style>'
+        )
+        stops, duration = profile.snake_motion(source)
+        self.assertEqual(duration, 2)
+        self.assertEqual(profile.motion_point(stops, .25), (58, 8))
+        self.assertEqual(profile.motion_point(stops, .75), (58, 8))
+        effects = profile.particle_effects(source)
+        root = ElementTree.fromstring("<svg>" + effects + "</svg>")
+        particles = root.findall(".//circle")
+        self.assertGreater(len(particles), 20)
+        self.assertGreater(len({p.attrib["data-life"] for p in particles}), 10)
+        self.assertTrue(all("spark" in p.attrib["style"] for p in particles))
+        self.assertTrue(all("s0" not in p.attrib["style"] for p in particles))
+        self.assertIn("scale(.05)", effects)
+        self.assertIn("opacity:0", effects)
+        self.assertEqual(profile.particle_effects(source), effects)
+
     def test_authenticated_listing_and_failure_are_explicit(self):
         with self.assertRaises(ValueError):
             profile.collect_repositories(None)
