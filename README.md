@@ -47,48 +47,33 @@
 ## 开发记录
 
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="images/overview-mobile-dark.svg?v=454f7919e8b2">
-  <source media="(max-width: 600px)" srcset="images/overview-mobile-light.svg?v=454f7919e8b2">
-  <source media="(prefers-color-scheme: dark)" srcset="images/overview-dark.svg?v=cc3e14d61e82">
-  <img src="images/overview-light.svg?v=cc3e14d61e82" alt="过去七天贡献 44 次，活跃 5 天；7 个仓库，2 个私有；6 个项目；代码 10.2 MiB" width="900">
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="images/overview-mobile-dark.svg?v=b4e508127f77">
+  <source media="(max-width: 600px)" srcset="images/overview-mobile-light.svg?v=b4e508127f77">
+  <source media="(prefers-color-scheme: dark)" srcset="images/overview-dark.svg?v=ae524022c5a1">
+  <img src="images/overview-light.svg?v=ae524022c5a1" alt="过去七天贡献 44 次，活跃 5 天；7 个仓库，2 个私有；6 个项目；代码 10.7 MB" width="900">
 </picture>
 
-```text
-📝 2026-12-16 — 2026-12-22 · UTC
-🌱 贡献次数           44 次
-📅 活跃天数           5 / 7 天
-
-📦 当前仓库与项目快照
-📦 全部仓库           7 个
-📦 公开仓库           5 个
-🔒 私有仓库           2 个
-🔎 统计项目           6 个
-💾 可读代码体积       10.2 MiB
-```
+2026-12-16 — 2026-12-22 · UTC
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="images/languages-dark.svg?v=12bd3f3bfa0f">
-  <img src="images/languages-light.svg?v=12bd3f3bfa0f" alt="全部项目的语言代码字节分布" width="600">
-</picture>
-
-```text
-💬 当前项目语言 · 代码体积 / 占比
-TypeScript                    5.1 MiB  ██████████░░░░░░░░░░  50.30%
-JavaScript                    3.7 MiB  ███████░░░░░░░░░░░░░  36.77%
-Vue                         956.4 KiB  ██░░░░░░░░░░░░░░░░░░   9.19%
-CSS                         289.5 KiB  █░░░░░░░░░░░░░░░░░░░   2.78%
-HTML                         46.7 KiB  ░░░░░░░░░░░░░░░░░░░░   0.45%
-其他语言                         54.0 KiB  ░░░░░░░░░░░░░░░░░░░░   0.52%
-```
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="images/contributions-dark.svg?v=d9b23e65e667">
-  <img src="images/contributions-light.svg?v=d9b23e65e667" alt="过去三十天 GitHub 贡献趋势" width="900">
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="images/languages-mobile-dark.svg?v=38868720bf82">
+  <source media="(max-width: 600px)" srcset="images/languages-mobile-light.svg?v=38868720bf82">
+  <source media="(prefers-color-scheme: dark)" srcset="images/languages-dark.svg?v=c7a6b84f90d8">
+  <img src="images/languages-light.svg?v=c7a6b84f90d8" alt="全部项目的语言代码字节分布：TypeScript                     5.4 MB  ██████████░░░░░░░░░░  50.30%；JavaScript                     3.9 MB  ███████░░░░░░░░░░░░░  36.77%；Vue                          979.3 KB  ██░░░░░░░░░░░░░░░░░░   9.19%；CSS                          296.5 KB  █░░░░░░░░░░░░░░░░░░░   2.78%；HTML                          47.9 KB  ░░░░░░░░░░░░░░░░░░░░   0.45%；其他语言                          55.3 KB  ░░░░░░░░░░░░░░░░░░░░   0.52%" width="900">
 </picture>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="images/snake-dark.svg?v=6d2e9a9d1790">
-  <img src="images/snake-light.svg?v=6d2e9a9d1790" alt="GitHub 贡献贪吃蛇动画" width="900">
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="images/contributions-mobile-dark.svg?v=ec290b53a023">
+  <source media="(max-width: 600px)" srcset="images/contributions-mobile-light.svg?v=ec290b53a023">
+  <source media="(prefers-color-scheme: dark)" srcset="images/contributions-dark.svg?v=d532379947a2">
+  <img src="images/contributions-light.svg?v=d532379947a2" alt="过去三十天 GitHub 贡献趋势" width="900">
+</picture>
+
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="images/snake-mobile-dark.svg?v=9e535c8a9b05">
+  <source media="(max-width: 600px)" srcset="images/snake-mobile-light.svg?v=9e535c8a9b05">
+  <source media="(prefers-color-scheme: dark)" srcset="images/snake-dark.svg?v=e7fcffaf9947">
+  <img src="images/snake-light.svg?v=e7fcffaf9947" alt="GitHub 霓虹粒子贡献贪吃蛇；近30天贡献 188，活跃 18 天，单日最高 46。年度公开格子与近30天统计口径不同。" width="900">
 </picture>
 
 <br>

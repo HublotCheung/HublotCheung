@@ -47,14 +47,14 @@ class ProfileTests(unittest.TestCase):
         projects = [self.repo("steel-frontier"), self.repo("cinderwake")]
         first = self.generate(projects, {"TypeScript": 900, "JavaScript": 100})
         self.assertIn("[CINDERWAKE · 烬醒]", first)
-        self.assertIn("统计项目           2 个", first)
+        self.assertIn("2 个项目", first)
         self.assertIn("90.00%", first)
         self.assertNotIn("<sub>", first)
         self.assertTrue(first.endswith("<!-- PROFILE:END -->\n"))
         second = self.generate([self.repo("steel-frontier")], {"JavaScript": 200})
         self.assertNotIn("cinderwake", second)
         self.assertNotIn("TypeScript", second)
-        self.assertIn("统计项目           1 个", second)
+        self.assertIn("1 个项目", second)
         self.assertIn("100.00%", second)
         state = json.loads((self.root / "data/profile.json").read_text())
         self.assertEqual(state["language_bytes"], {"JavaScript": 200})
@@ -119,7 +119,7 @@ class ProfileTests(unittest.TestCase):
         result = profile.skin_snake(source)
         ElementTree.fromstring(result)
         self.assertIn("--cs:#7ce9f5", result)
-        self.assertIn('fill="#111114"', result)
+        self.assertIn('fill="#08090d"', result)
         self.assertIn("animation:s0 15100ms linear infinite", result)
         self.assertIn("100%{transform:translate(12px,0px)}", result)
         self.assertEqual(profile.skin_snake(result), result)
@@ -150,7 +150,7 @@ class ProfileTests(unittest.TestCase):
                 [self.repo("steel-frontier"), self.repo(profile.USER), private_repo],
             )
         result = (self.root / "README.md").read_text()
-        self.assertIn("私有仓库           1 个", result)
+        self.assertIn("1 个私有", result)
         self.assertIn("90.00%", result)
         for path in self.root.rglob("*"):
             if path.is_file():
@@ -158,6 +158,28 @@ class ProfileTests(unittest.TestCase):
         state = json.loads((self.root / "data/profile.json").read_text())
         self.assertEqual(state["private_project_count"], 1)
         self.assertEqual(state["total_repositories"], 3)
+
+    def test_decimal_units_and_snake_metrics_survive_repeat_refresh(self):
+        self.assertEqual(profile.byte_size(1000), "1.0 KB")
+        self.assertEqual(profile.byte_size(1000000), "1.0 MB")
+        self.assertEqual(profile.byte_size(1000000000), "1.0 GB")
+        self.assertEqual(profile.byte_size(1000000000000), "1.0 TB")
+        source = ('<svg viewBox="-16 -32 880 192" xmlns="http://www.w3.org/2000/svg">'
+                  '<style>:root{--cb:#111;--cs:#222;--ce:#333;--c0:#444;'
+                  '--c1:#555;--c2:#666;--c3:#777;--c4:#888}'
+                  '.s{animation:s0 15100ms linear infinite}</style>'
+                  '<rect class="s s0" x="0" y="0" width="12" height="12"/></svg>')
+        days = {"2026-12-21": 3, "2026-12-22": 0}
+        result = profile.skin_snake(source, days)
+        self.assertEqual(profile.skin_snake(result, days), result)
+        self.assertIn('id="snake-particles"', result)
+        self.assertIn("prefers-reduced-motion", result)
+        self.assertIn("2026-12-21 — 2026-12-22", result)
+        updated = profile.skin_snake(result, {"2026-12-23": 9}, mobile=True)
+        self.assertIn(">9</text>", updated)
+        self.assertNotIn("2026-12-21 —", updated)
+        self.assertIn('viewBox="0 0 470 430"', updated)
+        ElementTree.fromstring(updated)
 
     def test_authenticated_listing_and_failure_are_explicit(self):
         with self.assertRaises(ValueError):

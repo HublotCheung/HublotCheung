@@ -71,15 +71,21 @@
     "2026-12-22": 3
   },
   "image_versions": {
-    "languages-light.svg": "12bd3f3bfa0f",
-    "contributions-light.svg": "d9b23e65e667",
-    "languages-dark.svg": "12bd3f3bfa0f",
-    "contributions-dark.svg": "d9b23e65e667",
-    "snake-light.svg": "6d2e9a9d1790",
-    "snake-dark.svg": "6d2e9a9d1790",
-    "overview-light.svg": "cc3e14d61e82",
-    "overview-mobile-light.svg": "454f7919e8b2",
-    "overview-dark.svg": "cc3e14d61e82",
-    "overview-mobile-dark.svg": "454f7919e8b2"
+    "languages-light.svg": "c7a6b84f90d8",
+    "contributions-light.svg": "d532379947a2",
+    "languages-mobile-light.svg": "38868720bf82",
+    "contributions-mobile-light.svg": "ec290b53a023",
+    "languages-dark.svg": "c7a6b84f90d8",
+    "contributions-dark.svg": "d532379947a2",
+    "languages-mobile-dark.svg": "38868720bf82",
+    "contributions-mobile-dark.svg": "ec290b53a023",
+    "snake-light.svg": "e7fcffaf9947",
+    "snake-mobile-light.svg": "9e535c8a9b05",
+    "snake-dark.svg": "e7fcffaf9947",
+    "snake-mobile-dark.svg": "9e535c8a9b05",
+    "overview-light.svg": "ae524022c5a1",
+    "overview-mobile-light.svg": "b4e508127f77",
+    "overview-dark.svg": "ae524022c5a1",
+    "overview-mobile-dark.svg": "b4e508127f77"
   }
 }
