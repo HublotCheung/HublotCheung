@@ -193,7 +193,23 @@ def byte_size(value):
 
 
 def text(x, y, value, color, size=14, extra=""):
+    if size >= 17 and color in COLORS:
+        return neon_text(x, y, value, color, size, extra)
     return f'<text x="{x}" y="{y}" fill="{color}" font-size="{size}" {extra}>{escape(str(value))}</text>'
+
+
+def mix_rgb(a, b, t):
+    channels = (round(int(a[i:i+2], 16)*(1-t) + int(b[i:i+2], 16)*t) for i in (1, 3, 5))
+    return "#" + "".join(f"{v:02x}" for v in channels)
+
+
+def phosphor(color):
+    # A slanted reflection across the letter face, not a stripe down each stroke.
+    stops = (("0", mix_rgb(color, "#14308a", .35)), (".32", color),
+             (".48", mix_rgb(color, "#d9fffb", .55)), (".78", color),
+             ("1", mix_rgb(color, "#342870", .23)))
+    return (f'<linearGradient id="face-{color[1:]}" x1="0%" y1="80%" x2="95%" y2="0%">'
+            + "".join(f'<stop offset="{s}" stop-color="{c}"/>' for s,c in stops) + '</linearGradient>')
 
 
 def neon_text(x, y, value, color, size=14, extra="", weight=400):
@@ -201,10 +217,10 @@ def neon_text(x, y, value, color, size=14, extra="", weight=400):
     label = escape(str(value))
     base = f'x="{x}" y="{y}" font-size="{size}" font-weight="{weight}" {extra}'
     return (
-        f'<text {base} fill="{color}" opacity=".6" filter="url(#halo-wide)">{label}</text>'
-        f'<text {base} fill="{color}" opacity=".9" filter="url(#halo-mid)">{label}</text>'
-        f'<text {base} fill="{color}" opacity=".85" filter="url(#halo-tight)">{label}</text>'
-        f'<text {base} fill="{color}">{label}</text>'
+        f'<text {base} aria-hidden="true" fill="{color}" opacity="{.65 if size>=20 else .24}" filter="url(#halo-wide)">{label}</text>'
+        f'<text {base} aria-hidden="true" fill="{color}" opacity="{.82 if size>=20 else .42}" filter="url(#halo-mid)">{label}</text>'
+        f'<text {base} aria-hidden="true" fill="{color}" opacity=".7" filter="url(#halo-tight)">{label}</text>'
+        f'<text {base} fill="url(#face-{color[1:]})" stroke="{color}" stroke-width=".24" paint-order="stroke">{label}</text>'
     )
 
 
@@ -226,6 +242,7 @@ def svg(width, height, theme, title, body):
         f'viewBox="0 0 {width} {height}" role="img" aria-labelledby="title">'
         f'<title id="title">{escape(title)}</title>'
         '<defs>'
+        f'{"".join(phosphor(c) for c in COLORS)}'
         '<radialGradient id="aura-cyan"><stop stop-color="#36bdd9" stop-opacity=".045"/>'
         '<stop offset="1" stop-color="#36bdd9" stop-opacity="0"/></radialGradient>'
         '<radialGradient id="aura-violet"><stop stop-color="#946af0" stop-opacity=".05"/>'
@@ -380,8 +397,14 @@ def identity_panel(mobile=False, about=False):
             body += text(28, 63 + i * 25, line, "#d4d9e5", 15 if mobile else 16)
         return svg(width, 246 if mobile else 169, "dark", "关于 Hublot", body)
     head = (
-        '<linearGradient id="type" x2="0" y2="1"><stop stop-color="#fff"/>'
-        '<stop offset="1" stop-color="#c4c6ce"/></linearGradient>'
+        '<linearGradient id="type" x1="0%" y1="80%" x2="100%" y2="10%">'
+        '<stop stop-color="#70e6f4"/><stop offset=".38" stop-color="#b9f5ff"/>'
+        '<stop offset=".56" stop-color="#dadcfb"/><stop offset="1" stop-color="#ae9cff"/></linearGradient>'
+        '<filter id="wordmark" x="-25%" y="-65%" width="150%" height="230%" color-interpolation-filters="sRGB">'
+        '<feGaussianBlur stdDeviation="9" result="wide"/><feComponentTransfer in="wide" result="bloom">'
+        '<feFuncA type="linear" slope=".55"/></feComponentTransfer><feGaussianBlur in="SourceGraphic" stdDeviation="1.8" result="edge"/>'
+        '<feMerge><feMergeNode in="bloom"/><feMergeNode in="edge"/><feMergeNode in="SourceGraphic"/></feMerge></filter>'
+        '<style>text[fill="url(#type)"]{filter:url(#wordmark)}</style>'
         '<linearGradient id="line"><stop stop-color="#08090d" stop-opacity="0"/>'
         '<stop offset=".25" stop-color="#73d7ed"/><stop offset=".52" stop-color="#b1a3ff"/>'
         '<stop offset=".77" stop-color="#d39bbd"/><stop offset="1" stop-color="#08090d" stop-opacity="0"/>'
@@ -631,15 +654,15 @@ def snake_body_layers(source):
             styles.append(f"@keyframes snake-grow{k}{{0%{{opacity:0}}"
                           f"{born*100:.4f}%,100%{{opacity:1}}}}")
             growth = f",snake-grow{k} {duration}s steps(1,end) infinite"
-        # Cyan head, indigo middle, violet tail; each cell remains equally opaque.
-        ratio = k / max(1, count-1)
-        rgb = tuple(round(a+(b-a)*ratio) for a, b in zip((94, 239, 245), (184, 121, 248)))
-        fill = "#" + "".join(f"{v:02x}" for v in rgb)
+        # Shared spacing updates at each bite: even a three-cell snake spans the palette.
+        dark, pale = "#6654c8", "#aff8f3"
+        fill = mix_rgb(dark, pale, min(1, k/(SNAKE_INITIAL-1)))
         x, y = position(0, k)
         marks.append(
             f'<rect class="{"snake-head" if k == 0 else "snake-cell"}" data-index="{k}" data-born="{born:.6f}" '
             f'x="-6.5" y="-6.5" width="13" height="13" rx="3.2" fill="{fill}" '
             f'transform="translate({x} {y})" style="opacity:{visible};'
+            f'fill:color-mix(in srgb,{pale} calc({k} * var(--tone-step,50%)),{dark});'
             f'animation:snake-body{k} {duration}s linear infinite{growth}"/>'
         )
     # Sample the actual growing tail's history, never a fixed maximum body length.
@@ -658,9 +681,15 @@ def snake_body_layers(source):
                       f"2%,100%{{opacity:{.18/(j+1):.3f}}}}}")
         ghosts.append(
             '<rect class="snake-ghost" x="-6.5" y="-6.5" width="13" height="13" rx="5" '
-            f'fill="#ae83ef" filter="url(#halo-tight)" style="opacity:0;'
+            f'fill="#aff8f3" filter="url(#halo-tight)" style="opacity:0;'
             f'animation:snake-ghost{j} {duration}s linear infinite,snake-fade{j} {duration}s linear infinite"/>'
         )
+    spacing = "".join(f'{t*100:.4f}%{{--tone-step:{100/(SNAKE_INITIAL+i):.8f}%}}'
+                      for i, (t, _) in enumerate(events))
+    styles.append('@keyframes snake-tone{0%{--tone-step:50%}'+spacing+
+                  f'100%{{--tone-step:{100/(count-1):.8f}%}}}}')
+    styles.append(f'.snake-body-layer{{animation:snake-tone {duration}s steps(1,end) infinite}}'
+                  '@media(prefers-reduced-motion:reduce){.snake-body-layer{animation:none!important}}')
     return ("<style>" + "".join(styles) + "</style>"
             f'<g class="snake-body-layer" data-initial-length="3" data-food-count="{len(events)}" aria-hidden="true">'
             + "".join(ghosts) + "".join(marks) + "</g>")
