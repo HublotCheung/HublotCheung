@@ -97,12 +97,12 @@ class ProfileTests(unittest.TestCase):
         self.assertIn("https://hublotcheung.github.io/cinderwake/", result)
         self.assertIn("https://github.com/HublotCheung/future-tool", result)
         self.assertNotIn("https://hublotcheung.github.io/future-tool/", result)
-        self.assertIn("DEV LOG", result)
-        self.assertIn("OPEN CHANNEL", result)
+        self.assertIn("## 开发记录", result)
+        self.assertIn("## 一起交流", result)
         for theme in profile.THEMES:
             image = self.root / f"images/overview-{theme}.svg"
             ElementTree.fromstring(image.read_text())
-            self.assertIn("#32e6ed", image.read_text())
+            self.assertIn(profile.THEMES[theme][0], image.read_text())
         again = self.generate([self.repo("cinderwake")], {})
         self.assertNotIn("future-tool", again)
         self.assertTrue(again.startswith(intro))
