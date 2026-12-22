@@ -196,13 +196,14 @@ def text(x, y, value, color, size=14, extra=""):
 
 
 def neon_text(x, y, value, color, size=14, extra="", weight=500):
-    """Sharp painted tube over a restrained two-step halo; never blurs the glyph edge."""
+    """Layered lamp: wide bloom, tight bloom and a crisp painted core."""
     label = escape(str(value))
     base = f'x="{x}" y="{y}" font-size="{size}" font-weight="{weight}" {extra}'
     return (
-        f'<text {base} fill="{color}" opacity=".3" filter="url(#halo-wide)">{label}</text>'
-        f'<text {base} fill="{color}" opacity=".62" filter="url(#halo-mid)">{label}</text>'
-        f'<text {base} fill="{color}" stroke="#f4ffff" stroke-width=".45" stroke-opacity=".4">{label}</text>'
+        f'<text {base} fill="{color}" opacity=".46" filter="url(#halo-wide)">{label}</text>'
+        f'<text {base} fill="{color}" opacity=".82" filter="url(#halo-mid)">{label}</text>'
+        f'<text {base} fill="{color}" opacity=".75" filter="url(#halo-tight)">{label}</text>'
+        f'<text {base} fill="{color}" stroke="#f4ffff" stroke-width=".55" stroke-opacity=".5">{label}</text>'
     )
 
 
@@ -339,7 +340,29 @@ def trend_chart(days, theme, mobile=False):
     return svg(width, height, theme, "过去三十天 GitHub 贡献趋势", body)
 
 
-def overview_chart(week, total, project_count, private_count, total_bytes, theme, mobile=False):
+def code_donut(cx, cy, radius, languages, total_bytes, theme, size=15):
+    """Compact language split ring with the readable code size in its centre."""
+    _, fg, muted, border = THEMES[theme]
+    items = language_items(languages)
+    total = sum(languages.values()) or 1
+    body = f'<circle cx="{cx}" cy="{cy}" r="{radius}" fill="none" stroke="{border}" stroke-width="7"/>'
+    perimeter = 2 * math.pi * radius
+    offset = 0
+    for i, (_, count) in enumerate(items):
+        fraction = count / total
+        dash = (f'stroke-dasharray="{fraction*perimeter:.3f} {perimeter:.3f}" '
+                f'stroke-dashoffset="{-offset*perimeter:.3f}" transform="rotate(-90 {cx} {cy})"')
+        body += (f'<circle cx="{cx}" cy="{cy}" r="{radius}" fill="none" stroke="{COLORS[i]}" stroke-width="17" '
+                 f'opacity=".18" filter="url(#halo-wide)" {dash}/>')
+        body += (f'<circle cx="{cx}" cy="{cy}" r="{radius}" fill="none" stroke="{COLORS[i]}" stroke-width="7" {dash}/>')
+        body += (f'<circle cx="{cx}" cy="{cy}" r="{radius}" fill="none" stroke="#f4ffff" stroke-width="1" '
+                 f'opacity=".5" {dash}/>')
+        offset += fraction
+    body += neon_text(cx, cy + size * .36, byte_size(total_bytes), fg, size, 'text-anchor="middle"')
+    return body
+
+
+def overview_chart(week, total, project_count, private_count, total_bytes, languages, theme, mobile=False):
     """将真实统计渲染成紧凑的霓虹面板。"""
     _, fg, muted, border = THEMES[theme]
     body = text(28, 35, "一点一滴，持续积累。", fg, 18)
@@ -348,16 +371,24 @@ def overview_chart(week, total, project_count, private_count, total_bytes, theme
         (str(sum(week)), "近七天贡献", f"{sum(v > 0 for v in week)} / 7 活跃天"),
         (str(total), "全部仓库", f"{total-private_count} 公开 · {private_count} 私有"),
         (str(project_count), "统计项目", "不含个人主页仓库"),
-        (byte_size(total_bytes), "可读代码体积", "GitHub Linguist"),
     ]
     for index, (value, label, note) in enumerate(metrics):
-        x = 28 + (index % 2 if mobile else index) * 220
-        y = (index // 2) * 130 if mobile else 0
-        if not mobile and index:
-            body += f'<path d="M {x-16} 82 V 179" stroke="{border}" opacity=".6"/>'
+        if mobile:
+            x, y = 28 + (index % 2) * 220, (index // 2) * 130
+        else:
+            x, y = 28 + index * 190, 0
+            if index:
+                body += f'<path d="M {x-16} 82 V 179" stroke="{border}" opacity=".6"/>'
         body += neon_text(x, y + 120, value, COLORS[index % 2], 36, 'letter-spacing="-1"')
         body += text(x, y + 150, label, COLORS[index % 2], 14)
         body += text(x, y + 174, note, muted, 12)
+    if mobile:
+        body += code_donut(288, 242, 30, languages, total_bytes, theme, 11)
+        body += text(248, 286, "可读代码体积", COLORS[1], 14)
+    else:
+        body += f'<path d="M 620 82 V 179" stroke="{border}" opacity=".6"/>'
+        body += code_donut(748, 122, 40, languages, total_bytes, theme, 15)
+        body += text(748, 184, "可读代码体积", COLORS[1], 14, 'text-anchor="middle"')
     return svg(470 if mobile else 900, 335 if mobile else 206, theme, "开发活动与全部仓库统计", body)
 
 
@@ -563,8 +594,8 @@ def particle_effects(source):
     return '<style>' + "".join(styles) + '</style><g id="snake-particles" aria-hidden="true">' + "".join(marks) + '</g>'
 
 
-SNAKE_BODY = 20
-SNAKE_GHOST = 6
+SNAKE_BODY = 10
+SNAKE_GHOST = 4
 
 
 def snake_steps(source):
@@ -615,15 +646,16 @@ def snake_body_layers(source):
     )
     for k in range(1, SNAKE_BODY):
         styles.append(f"@keyframes snake-body{k}{{{frames(k)}}}")
-        grow(f"snake-grow{k}", steps[max(0, k - 2)][0] * 100)
-        if k <= 3:
+        # Classic growth: three cells at spawn, then one more every two bites.
+        grow(f"snake-grow{k}", steps[max(0, (k - 2) * 2)][0] * 100)
+        if k <= 2:
             fill, alpha = "#dffcff", .96
-        elif k <= 8:
+        elif k <= 5:
             fill, alpha = "#7ce9f5", .92
-        elif k <= 13:
-            fill, alpha = "#b7a6ff", .86
+        elif k <= 7:
+            fill, alpha = "#b7a6ff", .88
         else:
-            fill, alpha = "#efa6d0", max(.18, .84 - (k - 13) * .1)
+            fill, alpha = "#efa6d0", max(.42, .82 - (k - 7) * .13)
         marks.append(
             f'<rect class="snake-cell" x="-6.5" y="-6.5" width="13" height="13" rx="3.2" fill="{fill}" '
             f'fill-opacity="{alpha:.2f}" style="opacity:0;animation:snake-body{k} {duration}s linear infinite,'
@@ -634,7 +666,7 @@ def snake_body_layers(source):
         offset = SNAKE_BODY + j
         styles.append(f"@keyframes snake-ghost{j}{{{frames(offset)}}}")
         born = steps[min(count - 1, offset)][0] * 100
-        alpha = max(.05, .34 - j * .048)
+        alpha = max(.06, .32 - j * .07)
         grow(f"snake-fade{j}", born, f"{alpha:.3f}")
         fill = "#efa6d0" if j >= SNAKE_GHOST - 3 else "#b7a6ff"
         marks.append(
@@ -755,10 +787,12 @@ def generate(public, projects, unavailable, languages, calendar, now, all_reposi
     private_count = total_repositories - len(public)
     for theme in THEMES:
         name = f"overview-{theme}.svg"
-        rendered[name] = overview_chart(week, total_repositories, project_count, private_count, total_bytes, theme)
+        rendered[name] = overview_chart(week, total_repositories, project_count, private_count,
+                                        total_bytes, languages, theme)
         versions[name] = hashlib.sha256(rendered[name].encode()).hexdigest()[:12]
         mobile_name = f"overview-mobile-{theme}.svg"
-        rendered[mobile_name] = overview_chart(week, total_repositories, project_count, private_count, total_bytes, theme, mobile=True)
+        rendered[mobile_name] = overview_chart(week, total_repositories, project_count, private_count,
+                                               total_bytes, languages, theme, mobile=True)
         versions[mobile_name] = hashlib.sha256(rendered[mobile_name].encode()).hexdigest()[:12]
     language_rows = []
     for name, amount in language_items(languages):
