@@ -99,6 +99,8 @@ class ProfileTests(unittest.TestCase):
         self.assertNotIn("https://hublotcheung.github.io/future-tool/", result)
         self.assertIn("## 开发记录", result)
         self.assertIn("## 一起交流", result)
+        self.assertNotIn("<details", result)
+        self.assertNotIn("<summary", result)
         for theme in profile.THEMES:
             image = self.root / f"images/overview-{theme}.svg"
             ElementTree.fromstring(image.read_text())
@@ -106,6 +108,22 @@ class ProfileTests(unittest.TestCase):
         again = self.generate([self.repo("cinderwake")], {})
         self.assertNotIn("future-tool", again)
         self.assertTrue(again.startswith(intro))
+
+    def test_snake_skin_preserves_animation_and_is_idempotent(self):
+        source = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="-16 -32 880 192">'
+                  '<style>:root{--cb:#111;--cs:#222;--ce:#333;--c0:#444;'
+                  '--c1:#555;--c2:#666;--c3:#777;--c4:#888}'
+                  '@keyframes s0{0%{transform:translate(0px,0px)}100%{transform:translate(12px,0px)}}'
+                  '.s{fill:var(--cs);animation:s0 15100ms linear infinite}</style>'
+                  '<rect class="s" x="0" y="0" width="12" height="12"/></svg>')
+        result = profile.skin_snake(source)
+        ElementTree.fromstring(result)
+        self.assertIn("--cs:#7ce9f5", result)
+        self.assertIn('fill="#111114"', result)
+        self.assertIn("animation:s0 15100ms linear infinite", result)
+        self.assertIn("100%{transform:translate(12px,0px)}", result)
+        self.assertEqual(profile.skin_snake(result), result)
+        self.assertEqual(profile.skin_snake("<svg/>"), "<svg/>")
 
     def test_all_private_fork_and_archived_projects_are_collected(self):
         repos = [self.repo("steel-frontier"), dict(self.repo("hidden"), private=True)]

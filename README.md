@@ -47,14 +47,11 @@
 ## 开发记录
 
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="images/overview-mobile-dark.svg?v=94c3dcc59f6a">
-  <source media="(max-width: 600px)" srcset="images/overview-mobile-light.svg?v=947e26cb9ca9">
-  <source media="(prefers-color-scheme: dark)" srcset="images/overview-dark.svg?v=11f600876e0b">
-  <img src="images/overview-light.svg?v=d409afa90eaa" alt="过去七天贡献 43 次，活跃 5 天；7 个仓库，2 个私有；6 个项目；代码 10.2 MiB" width="900">
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="images/overview-mobile-dark.svg?v=0b33f61c8060">
+  <source media="(max-width: 600px)" srcset="images/overview-mobile-light.svg?v=0b33f61c8060">
+  <source media="(prefers-color-scheme: dark)" srcset="images/overview-dark.svg?v=cdb87734d33e">
+  <img src="images/overview-light.svg?v=cdb87734d33e" alt="过去七天贡献 43 次，活跃 5 天；7 个仓库，2 个私有；6 个项目；代码 10.2 MiB" width="900">
 </picture>
-
-<details>
-<summary>查看完整统计</summary>
 
 ```text
 📝 2026-12-16 — 2026-12-22 · UTC
@@ -69,15 +66,10 @@
 💾 可读代码体积       10.2 MiB
 ```
 
-</details>
-
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="images/languages-dark.svg?v=b47c6707a3ee">
-  <img src="images/languages-light.svg?v=be9097b23476" alt="全部项目的语言代码字节分布" width="600">
+  <source media="(prefers-color-scheme: dark)" srcset="images/languages-dark.svg?v=12bd3f3bfa0f">
+  <img src="images/languages-light.svg?v=12bd3f3bfa0f" alt="全部项目的语言代码字节分布" width="600">
 </picture>
-
-<details>
-<summary>查看语言明细</summary>
 
 ```text
 💬 当前项目语言 · 代码体积 / 占比
@@ -89,22 +81,15 @@ HTML                         46.7 KiB  ░░░░░░░░░░░░░�
 其他语言                         54.0 KiB  ░░░░░░░░░░░░░░░░░░░░   0.52%
 ```
 
-</details>
-
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="images/contributions-dark.svg?v=1ad666e653e4">
-  <img src="images/contributions-light.svg?v=287ea6075760" alt="过去三十天 GitHub 贡献趋势" width="900">
+  <source media="(prefers-color-scheme: dark)" srcset="images/contributions-dark.svg?v=002918beb890">
+  <img src="images/contributions-light.svg?v=002918beb890" alt="过去三十天 GitHub 贡献趋势" width="900">
 </picture>
 
-<details>
-<summary>看一会儿贡献贪吃蛇</summary>
-
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="images/snake-dark.svg?v=475858b84129">
-  <img src="images/snake-light.svg?v=12294800e099" alt="GitHub 贡献贪吃蛇动画" width="900">
+  <source media="(prefers-color-scheme: dark)" srcset="images/snake-dark.svg?v=6d2e9a9d1790">
+  <img src="images/snake-light.svg?v=6d2e9a9d1790" alt="GitHub 贡献贪吃蛇动画" width="900">
 </picture>
-
-</details>
 
 <br>
 
@@ -114,12 +99,7 @@ HTML                         46.7 KiB  ░░░░░░░░░░░░░�
 
 [所有项目 ↗](https://github.com/HublotCheung?tab=repositories)　 [打个招呼 ↗](https://github.com/HublotCheung/HublotCheung/issues)
 
-<details>
-<summary>主页浏览量</summary>
-
-![Profile Views](https://komarev.com/ghpvc/?username=HublotCheung&style=flat-square&color=707078&label=PROFILE+VIEWS)
-
-</details>
+![Profile Views](https://komarev.com/ghpvc/?username=HublotCheung&style=flat-square&color=615c91&label=PROFILE+VIEWS)
 
 ---
 

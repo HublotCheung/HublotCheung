@@ -24,10 +24,10 @@ PROJECT_LABELS = {
     "iron-veil": "IRON VEIL",
     "cinderwake": "CINDERWAKE · 烬醒",
 }
-COLORS = ["#73becf", "#a59bcd", "#c39cb7", "#9cacbc", "#b5b59b", "#818b98"]
+COLORS = ["#7ce9f5", "#b7a6ff", "#efa6d0", "#9dc8f0", "#bbddc5", "#a4aec6"]
 THEMES = {
-    "light": ("#f5f5f7", "#1d1d1f", "#66666d", "#e4e4e8"),
-    "dark": ("#111114", "#f5f5f7", "#a1a1aa", "#29292e"),
+    "light": ("#111114", "#7ce9f5", "#b7bbce", "#29292e"),
+    "dark": ("#111114", "#7ce9f5", "#b7bbce", "#29292e"),
 }
 
 
@@ -222,8 +222,8 @@ def language_chart(languages, theme):
         offset += fraction
         y = 105 + i * 27
         body += f'<circle cx="267" cy="{y-5}" r="5" fill="{COLORS[i]}"/>'
-        body += text(282, y, name, fg)
-        body += text(572, y, f"{fraction:.1%} · {byte_size(count)}", muted, 12, 'text-anchor="end"')
+        body += text(282, y, name, COLORS[i])
+        body += text(572, y, f"{fraction:.1%} · {byte_size(count)}", COLORS[i], 12, 'text-anchor="end"')
     body += text(138, 163, byte_size(total), fg, 22, 'text-anchor="middle" font-weight="600"')
     body += text(138, 186, "code size", muted, 12, 'text-anchor="middle"')
     if not total:
@@ -246,10 +246,10 @@ def trend_chart(days, theme):
     for i, (day, count) in enumerate(days.items()):
         x, y = 62 + i * (795 / 29), 214 - count / peak * 128
         points.append(f"{x:.2f},{y:.2f}")
-        body += f'<circle cx="{x:.2f}" cy="{y:.2f}" r="2.8" fill="#73becf"><title>{day}: {count}</title></circle>'
+        body += f'<circle cx="{x:.2f}" cy="{y:.2f}" r="2.8" fill="#7ce9f5"><title>{day}: {count}</title></circle>'
         if i in (0, 7, 14, 21, 29):
             body += text(round(x, 2), 237, day[5:], muted, 11, 'text-anchor="middle"')
-    body += f'<polyline points="{" ".join(points)}" fill="none" stroke="#73becf" stroke-width="2" stroke-linejoin="round"/>'
+    body += f'<polyline points="{" ".join(points)}" fill="none" stroke="#7ce9f5" stroke-width="2" stroke-linejoin="round"/>'
     return svg(width, height, theme, "过去三十天 GitHub 贡献趋势", body)
 
 
@@ -269,8 +269,8 @@ def overview_chart(week, total, project_count, private_count, total_bytes, theme
         y = (index // 2) * 130 if mobile else 0
         if not mobile and index:
             body += f'<path d="M {x-16} 82 V 179" stroke="{border}"/>'
-        body += text(x, y + 120, value, fg, 36, 'font-weight="500" letter-spacing="-1"')
-        body += text(x, y + 150, label, fg, 14)
+        body += text(x, y + 120, value, COLORS[index % 2], 36, 'font-weight="500" letter-spacing="-1"')
+        body += text(x, y + 150, label, COLORS[index % 2], 14)
         body += text(x, y + 174, note, muted, 12)
     return svg(470 if mobile else 900, 335 if mobile else 206, theme, "开发活动与全部仓库统计", body)
 
@@ -325,6 +325,30 @@ def replace_section(original, name, body):
     return original.split(start)[0] + start + "\n" + body.rstrip() + "\n" + end + original.split(end)[1]
 
 
+def skin_snake(source):
+    """只替换 Platane 调色板和背景；保留贡献格子、轨迹与动画时间。"""
+    palette = {
+        "cb": "#29292e", "cs": "#7ce9f5", "ce": "#202027", "c0": "#202027",
+        "c1": "#35364f", "c2": "#615c91", "c3": "#b7a6ff", "c4": "#7ce9f5",
+    }
+    viewbox = re.search(r'<svg\b[^>]*\bviewBox="([-\d.\s]+)"', source)
+    if not viewbox or any(not re.search(rf"--{key}\s*:", source) for key in palette):
+        return source
+    bounds = viewbox.group(1).split()
+    if len(bounds) != 4:
+        return source
+    for key, value in palette.items():
+        source = re.sub(rf"(--{key}\s*:)[^;}}]+", rf"\g<1>{value}", source)
+    if 'id="profile-snake-background"' not in source:
+        x, y, width, height = bounds
+        background = (
+            f'<rect id="profile-snake-background" x="{x}" y="{y}" '
+            f'width="{width}" height="{height}" rx="22" fill="#111114"/>'
+        )
+        source = re.sub(r"(<svg\b[^>]*>)", lambda match: match.group(1) + background, source, count=1)
+    return source
+
+
 def generate(public, projects, unavailable, languages, calendar, now, all_repositories=None):
     # GitHub's public calendar is date based; retain its UTC day boundaries.
     today = now.astimezone(timezone.utc).date()
@@ -341,7 +365,8 @@ def generate(public, projects, unavailable, languages, calendar, now, all_reposi
     for theme in THEMES:
         path = ROOT / f"images/snake-{theme}.svg"
         if path.exists():
-            versions[path.name] = hashlib.sha256(path.read_bytes()).hexdigest()[:12]
+            rendered[path.name] = skin_snake(path.read_text(encoding="utf-8"))
+            versions[path.name] = hashlib.sha256(rendered[path.name].encode()).hexdigest()[:12]
     week = list(days.values())[-7:]
     updated = now.astimezone(timezone(timedelta(hours=8))).strftime("%Y年%m月%d日 %H:%M (UTC+8)")
     total_bytes = sum(languages.values())
@@ -372,9 +397,6 @@ def generate(public, projects, unavailable, languages, calendar, now, all_reposi
 
 {picture("overview", f"过去七天贡献 {sum(week)} 次，活跃 {sum(v > 0 for v in week)} 天；{total_repositories} 个仓库，{private_count} 个私有；{project_count} 个项目；代码 {byte_size(total_bytes)}", 900, versions)}
 
-<details>
-<summary>查看完整统计</summary>
-
 ```text
 📝 {dates[-7]} — {dates[-1]} · UTC
 🌱 贡献次数           {sum(week)} 次
@@ -388,24 +410,17 @@ def generate(public, projects, unavailable, languages, calendar, now, all_reposi
 💾 可读代码体积       {byte_size(total_bytes)}
 ```
 
-</details>
-
 {picture("languages", "全部项目的语言代码字节分布", 600, versions)}
-
-<details>
-<summary>查看语言明细</summary>
 
 ```text
 💬 当前项目语言 · 代码体积 / 占比
 {language_text}
 ```
 
-</details>
-
 {picture("contributions", "过去三十天 GitHub 贡献趋势", 900, versions)}
 """
     if (ROOT / "images/snake-light.svg").exists() and (ROOT / "images/snake-dark.svg").exists():
-        block += f'\n<details>\n<summary>看一会儿贡献贪吃蛇</summary>\n\n{picture("snake", "GitHub 贡献贪吃蛇动画", 900, versions)}\n\n</details>\n'
+        block += f'\n{picture("snake", "GitHub 贡献贪吃蛇动画", 900, versions)}\n'
     block += f"""
 <br>
 
@@ -415,12 +430,7 @@ def generate(public, projects, unavailable, languages, calendar, now, all_reposi
 
 [所有项目 ↗](https://github.com/{USER}?tab=repositories)　 [打个招呼 ↗](https://github.com/{USER}/{USER}/issues)
 
-<details>
-<summary>主页浏览量</summary>
-
-![Profile Views](https://komarev.com/ghpvc/?username={USER}&style=flat-square&color=707078&label=PROFILE+VIEWS)
-
-</details>
+![Profile Views](https://komarev.com/ghpvc/?username={USER}&style=flat-square&color=615c91&label=PROFILE+VIEWS)
 
 ---
 
