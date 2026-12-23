@@ -47,15 +47,15 @@ class ProfileTests(unittest.TestCase):
     def test_new_and_removed_projects_change_intro_and_statistics(self):
         projects = [self.repo("steel-frontier"), self.repo("cinderwake")]
         first = self.generate(projects, {"TypeScript": 900, "JavaScript": 100})
-        self.assertIn("[CINDERWAKE · 烬醒]", first)
-        self.assertIn("2 个项目", first)
+        self.assertIn("[CINDERWAKE]", first)
+        self.assertIn("2 projects", first)
         self.assertIn("90.00%", first)
         self.assertNotIn("<sub>", first)
         self.assertTrue(first.endswith("<!-- PROFILE:END -->\n"))
         second = self.generate([self.repo("steel-frontier")], {"JavaScript": 200})
         self.assertNotIn("cinderwake", second)
         self.assertNotIn("TypeScript", second)
-        self.assertIn("1 个项目", second)
+        self.assertIn("1 projects", second)
         self.assertIn("100.00%", second)
         state = json.loads((self.root / "data/profile.json").read_text())
         self.assertEqual(state["language_bytes"], {"JavaScript": 200})
@@ -98,8 +98,8 @@ class ProfileTests(unittest.TestCase):
         self.assertIn("https://hublotcheung.github.io/cinderwake/", result)
         self.assertIn("https://github.com/HublotCheung/future-tool", result)
         self.assertNotIn("https://hublotcheung.github.io/future-tool/", result)
-        self.assertIn("## 开发记录", result)
-        self.assertIn("## 一起交流", result)
+        self.assertIn("## Development log", result)
+        self.assertIn("## Let's connect", result)
         self.assertNotIn("<details", result)
         self.assertNotIn("<summary", result)
         for theme in profile.THEMES:
@@ -151,7 +151,7 @@ class ProfileTests(unittest.TestCase):
                 [self.repo("steel-frontier"), self.repo(profile.USER), private_repo],
             )
         result = (self.root / "README.md").read_text()
-        self.assertIn("1 个私有", result)
+        self.assertIn("1 private", result)
         self.assertIn("90.00%", result)
         for path in self.root.rglob("*"):
             if path.is_file():
@@ -268,18 +268,19 @@ class ProfileTests(unittest.TestCase):
             x, y = map(float, group.get('transform')[10:-1].split())
             cx, cy = profile.motion_point(tail, t)
             if .25 < t < .64:
-                self.assertAlmostEqual(x, cx-6.5, delta=.02)
+                self.assertAlmostEqual(x, cx-2, delta=.02)
                 self.assertAlmostEqual(y, cy, delta=.02)
                 seen.add("right")
             elif t > .68:
                 self.assertAlmostEqual(x, cx, delta=.02)
-                self.assertAlmostEqual(y, cy-6.5, delta=.02)
+                self.assertAlmostEqual(y, cy-2, delta=.02)
                 seen.add("down")
         self.assertEqual(seen, {"right", "down"})
 
     def test_foraging_depends_on_meals_and_contribution_level(self):
         empty = profile.snake_body_layers(self.snake_fixture(0))
-        self.assertIn('class="snake-eyes"', empty)
+        self.assertNotIn('snake-eyes', empty)
+        self.assertNotIn('eye-focus', empty)
         self.assertNotIn('@keyframes jaw-bite', empty)
         self.assertNotIn('@keyframes neck-wave', empty)
         small = self.snake_fixture(1)
@@ -310,11 +311,24 @@ class ProfileTests(unittest.TestCase):
         self.assertEqual(len(cells), profile.SNAKE_INITIAL - 1)
         self.assertEqual(len(ghosts), profile.SNAKE_GHOST)
         self.assertEqual((cells[0].attrib["width"], cells[0].attrib["height"]), ("13", "13"))
-        self.assertEqual((ghosts[0].attrib["width"], ghosts[0].attrib["height"]), ("13", "13"))
+        self.assertEqual((ghosts[0].attrib["width"], ghosts[0].attrib["height"]), ("4", "4"))
         self.assertNotIn("@keyframes snake-grow", result)
         self.assertIn('class="snake-head"', result)
         self.assertIn(".s{opacity:0", result)
         self.assertEqual(profile.skin_snake(result), result)
+
+    def test_homepage_assets_are_english_and_hero_has_no_trailing_periods(self):
+        self.generate([self.repo("steel-frontier"), self.repo("cinderwake")], {"JavaScript": 10})
+        for path in [self.root/"README.md", *(self.root/"images").glob("*.svg")]:
+            self.assertNotRegex(path.read_text(), r"[\u3400-\u9fff]")
+        for mobile in (False, True):
+            hero = ElementTree.fromstring(profile.identity_panel(mobile))
+            texts = hero.findall(".//{http://www.w3.org/2000/svg}text")
+            self.assertTrue(all(not (t.text or "").endswith(".") for t in texts))
+        skin = profile.skin_snake(self.snake_fixture(12))
+        self.assertNotIn("snake-eyes", skin)
+        self.assertIn("--taper-step:2.25px", skin)
+        self.assertIn("--taper-step:0.32142857px", skin)
 
     def test_overview_restored_and_language_donut_has_colored_emission(self):
         for mobile in (False, True):

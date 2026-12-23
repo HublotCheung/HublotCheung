@@ -8,9 +8,9 @@
 <!-- IDENTITY:END -->
 
 <p align="center">
-  <a href="#小游戏与小项目">作品</a> &nbsp; / &nbsp;
-  <a href="#开发记录">记录</a> &nbsp; / &nbsp;
-  <a href="#一起交流">交流</a>
+  <a href="#games--projects">Projects</a> &nbsp; / &nbsp;
+  <a href="#development-log">Activity</a> &nbsp; / &nbsp;
+  <a href="#lets-connect">Connect</a>
 </p>
 
 <!-- ABOUT:START -->
@@ -22,7 +22,7 @@
 </picture>
 <!-- ABOUT:END -->
 
-## 小游戏与小项目
+## Games & projects
 
 <!-- PROJECTS:START -->
 在 [CINDERWAKE · 烬醒](https://github.com/HublotCheung/cinderwake)、[IRON VEIL](https://github.com/HublotCheung/iron-veil)、[pupu-studio](https://github.com/HublotCheung/pupu-studio)、[Steel Frontier · 钢铁前线](https://github.com/HublotCheung/steel-frontier) 中，

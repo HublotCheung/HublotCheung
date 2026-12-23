@@ -22,9 +22,9 @@ from xml.etree import ElementTree
 ROOT = Path(__file__).resolve().parents[1]
 USER = "HublotCheung"
 PROJECT_LABELS = {
-    "steel-frontier": "Steel Frontier · 钢铁前线",
+    "steel-frontier": "Steel Frontier",
     "iron-veil": "IRON VEIL",
-    "cinderwake": "CINDERWAKE · 烬醒",
+    "cinderwake": "CINDERWAKE",
 }
 COLORS = ["#7ce9f5", "#b7a6ff", "#efa6d0", "#9dc8f0", "#bbddc5", "#a4aec6"]
 THEMES = {
@@ -181,7 +181,7 @@ def collect_calendar(token, now):
 def language_items(languages):
     items = sorted(languages.items(), key=lambda item: (-item[1], item[0]))
     if len(items) > 6:
-        items = items[:5] + [("其他语言", sum(n for _, n in items[5:]))]
+        items = items[:5] + [("Other", sum(n for _, n in items[5:]))]
     return items
 
 
@@ -276,8 +276,8 @@ def language_chart(languages, theme, mobile=False):
     items = language_items(languages)
     total = sum(languages.values())
     cx, cy, radius = (235, 168, 70) if mobile else (138, 165, 65)
-    body = text(28, 35, "编程语言", fg, 18)
-    body += text(28, 59, "全部项目 · GitHub Linguist 代码字节占比", muted, 12)
+    body = text(28, 35, "Languages", fg, 18)
+    body += text(28, 59, "All projects · Code bytes reported by GitHub Linguist", muted, 12)
     body += f'<circle cx="{cx}" cy="{cy}" r="{radius}" fill="none" stroke="{border}" stroke-width="17"/>'
     offset = 0
     perimeter = 2 * math.pi * radius
@@ -300,8 +300,8 @@ def language_chart(languages, theme, mobile=False):
     body += neon_text(cx, cy, byte_size(total), fg, 22, 'text-anchor="middle"')
     body += text(cx, cy+23, "code size", muted, 12, 'text-anchor="middle"')
     if not total:
-        body += text(28 if mobile else 265, 287 if mobile else 153, "暂无可统计的语言数据", muted)
-    return svg(470 if mobile else 600, 478 if mobile else 275, theme, "全部项目的语言代码字节分布", body)
+        body += text(28 if mobile else 265, 287 if mobile else 153, "No language data available", muted)
+    return svg(470 if mobile else 600, 478 if mobile else 275, theme, "Code bytes by language across all projects", body)
 
 
 def trend_chart(days, theme, mobile=False):
@@ -311,8 +311,8 @@ def trend_chart(days, theme, mobile=False):
     span = end_x - 62
     peak = max(4, max(days.values(), default=0))
     peak = int(math.ceil(peak / 4) * 4)
-    body = text(28, 36, "过去 30 天", fg, 18)
-    body += text(28, 59, "GitHub 贡献日历 · 包括提交、PR、Issue 等贡献", muted, 12)
+    body = text(28, 36, "Last 30 days", fg, 18)
+    body += text(28, 59, "GitHub contributions · Commits, pull requests and issues", muted, 12)
     for i in range(5):
         y = 214 - i * 32
         body += f'<path d="M 55 {y} H {width-30}" stroke="{border}"/>'
@@ -336,19 +336,19 @@ def trend_chart(days, theme, mobile=False):
     body += (f'<polyline points="{joined}" fill="none" stroke="url(#neon-line)" stroke-width="1.9" '
              'stroke-linejoin="round"/>')
     body += "".join(dots)
-    return svg(width, height, theme, "过去三十天 GitHub 贡献趋势", body)
+    return svg(width, height, theme, "GitHub contributions over the last 30 days", body)
 
 
 def overview_chart(week, total, project_count, private_count, total_bytes, languages, theme, mobile=False):
     """将真实统计渲染成紧凑的霓虹面板。"""
     _, fg, muted, border = THEMES[theme]
-    body = text(28, 35, "一点一滴，持续积累。", fg, 18)
-    body += text(28, 59, "过去 7 天贡献 + 当前项目快照", muted, 12)
+    body = text(28, 35, "A little progress, every day", fg, 18)
+    body += text(28, 59, "Last 7 days of contributions + current project snapshot", muted, 12)
     metrics = [
-        (str(sum(week)), "近七天贡献", f"{sum(v > 0 for v in week)} / 7 活跃天"),
-        (str(total), "全部仓库", f"{total-private_count} 公开 · {private_count} 私有"),
-        (str(project_count), "统计项目", "不含个人主页仓库"),
-        (byte_size(total_bytes), "可读代码体积", "GitHub Linguist"),
+        (str(sum(week)), "7-day contributions", f"{sum(v > 0 for v in week)} / 7 active days"),
+        (str(total), "All repositories", f"{total-private_count} public · {private_count} private"),
+        (str(project_count), "Projects tracked", "Excludes this profile"),
+        (byte_size(total_bytes), "Readable code", "GitHub Linguist"),
     ]
     for index, (value, label, note) in enumerate(metrics):
         if mobile:
@@ -360,7 +360,7 @@ def overview_chart(week, total, project_count, private_count, total_bytes, langu
         body += neon_text(x, y + 120, value, COLORS[index % 2], 36, 'letter-spacing="-1"')
         body += text(x, y + 150, label, COLORS[index % 2], 14)
         body += text(x, y + 174, note, muted, 12)
-    return svg(470 if mobile else 900, 335 if mobile else 206, theme, "开发活动与全部仓库统计", body)
+    return svg(470 if mobile else 900, 335 if mobile else 206, theme, "Development activity and repository statistics", body)
 
 
 def picture(stem, alt, width, versions):
@@ -383,19 +383,23 @@ def identity_panel(mobile=False, about=False):
     width = 470 if mobile else 900
     if about:
         lines = [
-            "你好，我是 Hublot，一名软件开发初学者。",
-            "喜欢设计一些有意思的小游戏，也喜欢折腾好玩的小项目。",
-            "从小游戏开始，把想法一点点写成代码，也在每一次尝试中，学习把细节做好。",
-            "所知尚浅，保持好奇。欢迎指教，也欢迎一起交流学习。",
+            "Hi, I'm Hublot, a beginner in software development.",
+            "I enjoy making little games and experimenting with fun projects.",
+            "Starting with small games, I turn ideas into code and learn to get the details right.",
+            "Still learning, always curious. Feedback and shared learning are always welcome.",
         ]
         if mobile:
-            lines = [lines[0], "喜欢设计一些有意思的小游戏，", "也喜欢折腾好玩的小项目。",
-                     "从小游戏开始，把想法一点点写成代码，", "也在每一次尝试中，学习把细节做好。",
-                     "所知尚浅，保持好奇。", "欢迎指教，也欢迎一起交流学习。"]
-        body = text(28, 33, "关于我", "#7ce9f5", 17)
+            lines = ["Hi, I'm Hublot, a beginner in software development.",
+                     "I enjoy making little games",
+                     "and experimenting with fun projects.",
+                     "I turn ideas into code, one small game at a time,",
+                     "learning to get the details right along the way.",
+                     "Still learning, always curious.",
+                     "Feedback and shared learning are always welcome."]
+        body = text(28, 33, "About me", "#7ce9f5", 17)
         for i, line in enumerate(lines):
             body += text(28, 63 + i * 25, line, "#d4d9e5", 15 if mobile else 16)
-        return svg(width, 246 if mobile else 169, "dark", "关于 Hublot", body)
+        return svg(width, 246 if mobile else 169, "dark", "About Hublot", body)
     head = (
         '<linearGradient id="type" x1="0%" y1="80%" x2="100%" y2="10%">'
         '<stop stop-color="#70e6f4"/><stop offset=".38" stop-color="#b9f5ff"/>'
@@ -420,17 +424,17 @@ def identity_panel(mobile=False, about=False):
         return (
             '<svg xmlns="http://www.w3.org/2000/svg" width="600" height="580" viewBox="0 0 600 580" '
             'role="img" aria-labelledby="title">'
-            '<title id="title">Hublot Cheung. A little slow, a little fast.</title>'
+            '<title id="title">Hublot Cheung — A little slow, a little fast</title>'
             f'<defs>{head}<clipPath id="clip"><rect width="600" height="580" rx="28"/></clipPath></defs>'
             '<g clip-path="url(#clip)"><rect width="600" height="580" fill="#08090d"/>'
             '<ellipse cx="320" cy="548" rx="280" ry="135" fill="url(#violet)"/>'
             f'<g text-anchor="middle" font-family="{FONT}">'
             '<text x="300" y="86" fill="#a0a1aa" font-size="13" letter-spacing="2.2">'
-            'GAMES. IDEAS. LITTLE EXPERIMENTS.</text>'
+            'GAMES. IDEAS. LITTLE EXPERIMENTS</text>'
             '<text x="300" y="205" fill="url(#type)" font-size="88" font-weight="600" letter-spacing="-3">Hublot</text>'
-            '<text x="300" y="300" fill="url(#type)" font-size="88" font-weight="600" letter-spacing="-3">Cheung.</text>'
-            '<text x="300" y="373" fill="#e2e2e9" font-size="27" letter-spacing="-.6">A little slow, a little fast.</text>'
-            '<text x="300" y="419" fill="#9a9ba6" font-size="15">Learning to build things worth playing.</text>'
+            '<text x="300" y="300" fill="url(#type)" font-size="88" font-weight="600" letter-spacing="-3">Cheung</text>'
+            '<text x="300" y="373" fill="#e2e2e9" font-size="27" letter-spacing="-.6">A little slow, a little fast</text>'
+            '<text x="300" y="419" fill="#9a9ba6" font-size="15">Learning to build things worth playing</text>'
             '<text x="300" y="550" fill="#81838f" font-size="10" letter-spacing="1.5">© HUBLOT CHEUNG</text>'
             '</g>'
             '<path d="M 70 503 Q 300 454 530 503" stroke="url(#line)" stroke-width="16" opacity=".26" '
@@ -443,17 +447,17 @@ def identity_panel(mobile=False, about=False):
     return (
         '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="530" viewBox="0 0 1200 530" '
         'role="img" aria-labelledby="title">'
-        '<title id="title">Hublot Cheung. A little slow, a little fast.</title>'
+        '<title id="title">Hublot Cheung — A little slow, a little fast</title>'
         f'<defs>{head}<clipPath id="clip"><rect width="1200" height="530" rx="28"/></clipPath></defs>'
         '<g clip-path="url(#clip)"><rect width="1200" height="530" fill="#08090d"/>'
         '<ellipse cx="480" cy="501" rx="345" ry="124" fill="url(#blue)"/>'
         '<ellipse cx="733" cy="500" rx="335" ry="147" fill="url(#violet)"/>'
         f'<g text-anchor="middle" font-family="{FONT}">'
         '<text x="600" y="107" fill="#a0a1aa" font-size="15" letter-spacing="3.5">'
-        'GAMES. IDEAS. LITTLE EXPERIMENTS.</text>'
-        '<text x="600" y="224" fill="url(#type)" font-size="92" font-weight="600" letter-spacing="-4">Hublot Cheung.</text>'
-        '<text x="600" y="298" fill="#e2e2e9" font-size="30" font-weight="400" letter-spacing="-.5">A little slow, a little fast.</text>'
-        '<text x="600" y="348" fill="#9a9ba6" font-size="17">Learning to build things worth playing.</text>'
+        'GAMES. IDEAS. LITTLE EXPERIMENTS</text>'
+        '<text x="600" y="224" fill="url(#type)" font-size="92" font-weight="600" letter-spacing="-4">Hublot Cheung</text>'
+        '<text x="600" y="298" fill="#e2e2e9" font-size="30" font-weight="400" letter-spacing="-.5">A little slow, a little fast</text>'
+        '<text x="600" y="348" fill="#9a9ba6" font-size="17">Learning to build things worth playing</text>'
         '<text x="600" y="498" fill="#81838f" font-size="10" letter-spacing="1.5">© HUBLOT CHEUNG</text>'
         '</g>'
         '<path d="M 235 441 Q 600 391 965 441" stroke="url(#line)" stroke-width="18" opacity=".26" '
@@ -475,8 +479,8 @@ def project_intro(projects):
         name = escape(name).replace("[", "&#91;").replace("]", "&#93;")
         links.append(f'[{name}](https://github.com/{repo["full_name"]})')
     if not links:
-        return "在小项目中练习交互、琢磨规则，也慢慢积累自己的开发经验。"
-    intro = "在 " + "、".join(links) + " 中，\n练习交互、琢磨规则，也慢慢积累自己的开发经验。"
+        return "Learning interaction design and game rules through small projects."
+    intro = "Exploring interaction design and game rules through " + ", ".join(links) + ",\nand learning a little with each project."
     rows = ['<table width="100%">']
     games = {"cinderwake", "iron-veil", "steel-frontier"}
     for repo in sorted(projects, key=lambda r: r["name"].lower()):
@@ -486,9 +490,8 @@ def project_intro(projects):
         name = escape(PROJECT_LABELS.get(repo["name"], repo["name"])).replace("|", "&#124;")
         name = name.replace("[", "&#91;").replace("]", "&#93;")
         source = f'https://github.com/{repo["full_name"]}'
-        play = f'[点击即玩 ↗](https://hublotcheung.github.io/{repo["name"]}/)' if repo["name"] in games else "探索小项目"
         destination = f'https://hublotcheung.github.io/{repo["name"]}/' if repo["name"] in games else source
-        action = "点击即玩 ↗" if repo["name"] in games else "探索小项目 ↗"
+        action = "Play now ↗" if repo["name"] in games else "Explore ↗"
         rows.append(f'<tr><td width="65%"><a href="{source}">{name}</a></td>'
                     f'<td><a href="{destination}">{action}</a></td></tr>')
     return intro + "\n\n" + "\n".join(rows + ["</table>"])
@@ -537,7 +540,7 @@ def particle_effects(source, trail=None):
         if dist < 1e-6 or dist > 6.5:
             continue  # No new trail at rest, during reset, or when the tail index changes.
         tx, ty = dx/dist, dy/dist
-        x, y = x-6.5*tx, y-6.5*ty
+        x, y = x-2*tx, y-2*ty
         start = birth * 100
         before = max(0, start - .001)
         for j in range(5):
@@ -698,7 +701,7 @@ def snake_body_layers(source, trail=None):
     facing[1] = f'transform:rotate({last or 0}deg)'
     keyframes('face-turn', facing)
     rest = 'transform:scale(1)'
-    jaw, gaze = {0:rest, 1:rest}, {0:'opacity:.65', 1:'opacity:.65'}
+    jaw = {0:rest, 1:rest}
     waves = [{0:'filter:brightness(1)', 1:'filter:brightness(1)'} for _ in range(3)]
     for i, (t, _, level) in enumerate(meals):
         prev = meals[i-1][0] if i else 0
@@ -709,8 +712,6 @@ def snake_body_layers(source, trail=None):
         recover = min(.12/duration, (nxt-t)*.45)
         jaw.update({t-lead:rest, t-lead*.32:'transform:scale(1.16,.93)',
                     t:'transform:scale(.88,1.12)', t+recover:rest})
-        gaze.update({t-lead:'opacity:.65', t-lead*.32:'opacity:1', t:'opacity:1',
-                     t+recover:'opacity:.65'})
         # Compress the wave before the next meal instead of stacking flashes.
         span = min(.34/duration, (nxt-t)*.94)
         for j,wave in enumerate(waves):
@@ -720,7 +721,6 @@ def snake_body_layers(source, trail=None):
                          start+span*.48:'filter:brightness(1)'})
     if meals:
         keyframes('jaw-bite', jaw)
-        keyframes('eye-focus', gaze)
         for j,wave in enumerate(waves,1):
             keyframes(f'neck-wave{j}',wave)
     for k in range(count-1, -1, -1):
@@ -738,15 +738,12 @@ def snake_body_layers(source, trail=None):
         x, y = position(0, k)
         if k == 0:
             jaw_style = f'animation:jaw-bite {duration}s linear infinite' if meals else ''
-            gaze_style = f'animation:eye-focus {duration}s linear infinite' if meals else ''
             marks.append(
                 f'<g class="snake-head" data-index="0" data-born="0.000000" transform="translate({x} {y})" '
                 f'style="animation:snake-body0 {duration}s linear infinite"><g class="snake-facing" '
                 f'style="{facing[0]};animation:face-turn {duration}s steps(1,end) infinite">'
                 f'<g class="snake-jaw" style="{jaw_style}"><rect x="-6.5" y="-6.5" width="13" height="13" '
-                f'rx="3.2" fill="{dark}"/><g class="snake-eyes" fill="#bcf3f6" opacity=".65" '
-                f'style="{gaze_style}"><circle cx="3.5" cy="-2.7" r="1.45"/>'
-                '<circle cx="3.5" cy="2.7" r="1.45"/></g></g></g></g>')
+                f'rx="5" fill="{dark}"/></g></g></g>')
             continue
         if meals and k<=3:
             growth += f',neck-wave{k} {duration}s linear infinite'
@@ -754,6 +751,10 @@ def snake_body_layers(source, trail=None):
             f'<rect class="snake-cell" data-index="{k}" data-born="{born:.6f}" '
             f'x="-6.5" y="-6.5" width="13" height="13" rx="3.2" fill="{fill}" '
             f'transform="translate({x} {y})" style="opacity:{visible};'
+            f'x:calc(-6.5px + {k} * var(--taper-step,2.25px));'
+            f'y:calc(-6.5px + {k} * var(--taper-step,2.25px));'
+            f'width:calc(13px - {2*k} * var(--taper-step,2.25px));'
+            f'height:calc(13px - {2*k} * var(--taper-step,2.25px));'
             f'fill:color-mix(in srgb,{pale} calc({k} * var(--tone-step,50%)),{dark});'
             f'animation:snake-body{k} {duration}s linear infinite{growth}"/>'
         )
@@ -771,14 +772,14 @@ def snake_body_layers(source, trail=None):
         styles.append(f"@keyframes snake-fade{j}{{0%{{opacity:0}}"
                       f"2%,100%{{opacity:{.18/(j+1):.3f}}}}}")
         ghosts.append(
-            '<rect class="snake-ghost" x="-6.5" y="-6.5" width="13" height="13" rx="5" '
+            '<rect class="snake-ghost" x="-2" y="-2" width="4" height="4" rx="2" '
             f'fill="#aff8f3" filter="url(#halo-tight)" style="opacity:0;'
             f'animation:snake-ghost{j} {duration}s linear infinite,snake-fade{j} {duration}s linear infinite"/>'
         )
-    spacing = "".join(f'{t*100:.4f}%{{--tone-step:{100/(SNAKE_INITIAL+i):.8f}%}}'
+    spacing = "".join(f'{t*100:.4f}%{{--tone-step:{100/(SNAKE_INITIAL+i):.8f}%;--taper-step:{4.5/(SNAKE_INITIAL+i):.8f}px}}'
                       for i, (t, _) in enumerate(events))
-    styles.append('@keyframes snake-tone{0%{--tone-step:50%}'+spacing+
-                  f'100%{{--tone-step:{100/(count-1):.8f}%}}}}')
+    styles.append('@keyframes snake-tone{0%{--tone-step:50%;--taper-step:2.25px}'+spacing+
+                  f'100%{{--tone-step:{100/(count-1):.8f}%;--taper-step:{4.5/(count-1):.8f}px}}}}')
     styles.append(f'.snake-body-layer{{animation:snake-tone {duration}s steps(1,end) infinite}}'
                   '@media(prefers-reduced-motion:reduce){.snake-body-layer{animation:none!important}}')
     return ("<style>" + "".join(styles) + "</style>"
@@ -824,22 +825,22 @@ def skin_snake(source, days=None, mobile=False):
         '@media(prefers-reduced-motion:reduce){.s,.c,.u{animation:none!important}'
         '.snake-cell,.snake-ghost,.snake-head{animation:none!important;opacity:0!important}'
         '.snake-cell[data-born="0.000000"],.snake-head{opacity:1!important}'
-        '.snake-facing,.snake-jaw,.snake-eyes{animation:none!important}'
+        '.snake-facing,.snake-jaw{animation:none!important}'
         '#snake-particles{display:none}.particle,.bite{animation:none!important}}</style></svg>'
     ))
     width, height = (470, 430) if mobile else (900, 425)
-    body = text(28, 36, "贡献贪吃蛇", "#e8eaf4", 19)
-    body += text(28, 60, "NEON PARTICLE / 霓虹粒子轨迹", "#b7bbce", 12)
+    body = text(28, 36, "Contribution snake", "#e8eaf4", 19)
+    body += text(28, 60, "NEON PARTICLE TRAIL", "#b7bbce", 12)
     if days:
         counts = list(days.values())
-        metrics = [(sum(counts), "近 30 天贡献"), (sum(n > 0 for n in counts), "近 30 天活跃日"),
-                   (max(counts, default=0), "近 30 天单日最高")]
+        metrics = [(sum(counts), "30-day contributions"), (sum(n > 0 for n in counts), "30-day active days"),
+                   (max(counts, default=0), "30-day daily peak")]
         for i, (value, label) in enumerate(metrics):
             x = 28 + i * (148 if mobile else 285)
             body += neon_text(x, 107, value, COLORS[i], 30)
             body += text(x, 133, label, "#d0d3e2", 12 if mobile else 14)
         body += text(28, 159, f"{min(days)} — {max(days)} · UTC", "#b7bbce", 12)
-    body += text(28, 190, "过去一年 · 公开贡献格子", "#d0d3e2", 12)
+    body += text(28, 190, "Past year · Public contribution cells", "#d0d3e2", 12)
     # Nested viewBox preserves all original coordinates and avoids clipping moving segments.
     grid_y, grid_h = (198, 103) if mobile else (198, 185)
     source = re.sub(r'<svg\b[^>]*>', (
@@ -849,16 +850,16 @@ def skin_snake(source, days=None, mobile=False):
     # Keep a non-rendered original for exact repeatable restyling, including upstream CSS.
     body += f'<metadata id="snake-source">{escape(raw)}</metadata>' + source
     footer = 327 if mobile else 391
-    body += text(28, footer, "贡献强度", "#d0d3e2", 12)
-    body += text(98, footer, "低", "#b7bbce", 12)
+    body += text(28, footer, "Intensity", "#d0d3e2", 12)
+    body += text(98, footer, "Low", "#b7bbce", 12)
     for i, key in enumerate(("ce", "c1", "c2", "c3", "c4")):
-        body += f'<rect x="{121+i*20}" y="{footer-11}" width="13" height="13" rx="3" fill="{palette[key]}" stroke="#44485c"/>'
-    body += text(229, footer, "高", "#b7bbce", 12)
+        body += f'<rect x="{130+i*20}" y="{footer-11}" width="13" height="13" rx="3" fill="{palette[key]}" stroke="#44485c"/>'
+    body += text(237, footer, "High", "#b7bbce", 12)
     body += text(28 if mobile else 340, 357 if mobile else footer,
-                 "底部色条：本轮已吞食格子的累计进度", "#b7bbce", 12)
+                 "Progress bar: cells eaten during this loop", "#b7bbce", 12)
     if mobile:
-        body += text(28, 386, "动画循环播放 · 非实时得分", "#b7bbce", 12)
-    return svg(width, height, "dark", "霓虹贡献贪吃蛇与真实贡献统计", body)
+        body += text(28, 386, "Looping animation · Not a live score", "#b7bbce", 12)
+    return svg(width, height, "dark", "Neon contribution snake and contribution statistics", body)
 
 
 def generate(public, projects, unavailable, languages, calendar, now, all_repositories=None):
@@ -889,7 +890,7 @@ def generate(public, projects, unavailable, languages, calendar, now, all_reposi
             rendered[mobile_name] = skin_snake(path.read_text(encoding="utf-8"), days, mobile=True)
             versions[mobile_name] = hashlib.sha256(rendered[mobile_name].encode()).hexdigest()[:12]
     week = list(days.values())[-7:]
-    updated = now.astimezone(timezone(timedelta(hours=8))).strftime("%Y年%m月%d日 %H:%M (UTC+8)")
+    updated = now.astimezone(timezone(timedelta(hours=8))).strftime("%Y-%m-%d %H:%M (UTC+8)")
     total_bytes = sum(languages.values())
     project_count = len(projects) + len(unavailable)
     total_repositories = len(all_repositories) if all_repositories is not None else len(public) + sum(
@@ -913,31 +914,31 @@ def generate(public, projects, unavailable, languages, calendar, now, all_reposi
             f"{label:<24} {byte_size(amount):>12}  "
             f'{"█" * filled}{"░" * (20 - filled)}  {amount / total_bytes:6.2%}'
         )
-    language_text = "\n".join(language_rows) or "暂无 GitHub 可识别的语言数据。"
-    block = f"""## 开发记录
+    language_text = "\n".join(language_rows) or "No language data reported by GitHub."
+    block = f"""## Development log
 
-{picture("overview", f"过去七天贡献 {sum(week)} 次，活跃 {sum(v > 0 for v in week)} 天；{total_repositories} 个仓库，{private_count} 个私有；{project_count} 个项目；代码 {byte_size(total_bytes)}", 900, versions)}
+{picture("overview", f"{sum(week)} contributions over 7 days; {sum(v > 0 for v in week)} active days; {total_repositories} repositories, {private_count} private; {project_count} projects; {byte_size(total_bytes)} of code", 900, versions)}
 
 {dates[-7]} — {dates[-1]} · UTC
 
-{picture("languages", escape("全部项目的语言代码字节分布：" + language_text.replace(chr(10), "；"), quote=True), 900, versions)}
+{picture("languages", escape("Code bytes by language: " + language_text.replace(chr(10), "; "), quote=True), 900, versions)}
 
-{picture("contributions", "过去三十天 GitHub 贡献趋势", 900, versions)}
+{picture("contributions", "GitHub contributions over the last 30 days", 900, versions)}
 """
     if (ROOT / "images/snake-light.svg").exists() and (ROOT / "images/snake-dark.svg").exists():
-        block += f'\n{picture("snake", f"GitHub 霓虹粒子贡献贪吃蛇；近30天贡献 {sum(days.values())}，活跃 {sum(v > 0 for v in days.values())} 天，单日最高 {max(days.values())}。年度公开格子与近30天统计口径不同。", 900, versions)}\n'
+        block += f'\n{picture("snake", f"Neon contribution snake: {sum(days.values())} contributions in 30 days, {sum(v > 0 for v in days.values())} active days, daily peak {max(days.values())}. Annual public cells and 30-day statistics use different scopes.", 900, versions)}\n'
     block += f"""
-## 一起交流
+## Let's connect
 
-欢迎小伙伴们一起互相交流学习。试玩、翻翻源码，也欢迎在项目里留下想法。
+Let's share ideas and learn together. Try a game, explore the source, or leave your thoughts in a project.
 
-[所有项目 ↗](https://github.com/{USER}?tab=repositories)　 [打个招呼 ↗](https://github.com/{USER}/{USER}/issues)
+[All projects ↗](https://github.com/{USER}?tab=repositories) · [Say hello ↗](https://github.com/{USER}/{USER}/issues)
 
 ![Profile Views](https://komarev.com/ghpvc/?username={USER}&style=flat-square&color=615c91&label=PROFILE+VIEWS)
 
 ---
 
-**最后更新**：{updated}
+**Last updated**: {updated}
 """
     readme_path = ROOT / "README.md"
     original = readme_path.read_text(encoding="utf-8")
@@ -945,13 +946,13 @@ def generate(public, projects, unavailable, languages, calendar, now, all_reposi
     result = replace_section(result, "PROFILE", block)
     if "<!-- IDENTITY:START -->" in original:
         result = replace_section(result, "IDENTITY", picture(
-            "identity", "Hublot Cheung — 初级开发者，喜欢小游戏和有趣的小项目。A little slow, a little fast.",
+            "identity", "Hublot Cheung — A beginner who enjoys little games and fun projects. A little slow, a little fast",
             "100%", versions))
     if "<!-- ABOUT:START -->" in original:
         result = replace_section(result, "ABOUT", picture(
-            "about", "你好，我是 Hublot，一名软件开发初学者。喜欢设计一些有意思的小游戏，也喜欢折腾好玩的小项目。"
-            "从小游戏开始，把想法一点点写成代码，也在每一次尝试中，学习把细节做好。"
-            "所知尚浅，保持好奇。欢迎指教，也欢迎一起交流学习。", 900, versions))
+            "about", "Hi, I'm Hublot, a beginner in software development. I enjoy making little games and fun projects. "
+            "I turn ideas into code and learn to get the details right. Still learning, always curious. "
+            "Feedback and shared learning are always welcome.", 900, versions))
     snapshot = {
         "updated_at": now.astimezone(timezone.utc).isoformat(),
         "public_repositories": len(public),
