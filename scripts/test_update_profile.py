@@ -47,7 +47,7 @@ class ProfileTests(unittest.TestCase):
     def test_new_and_removed_projects_change_intro_and_statistics(self):
         projects = [self.repo("steel-frontier"), self.repo("cinderwake")]
         first = self.generate(projects, {"TypeScript": 900, "JavaScript": 100})
-        self.assertIn("[CINDERWAKE]", first)
+        self.assertIn("CINDERWAKE — Play now", first)
         self.assertIn("2 projects", first)
         self.assertIn("90.00%", first)
         self.assertNotIn("<sub>", first)
@@ -340,7 +340,25 @@ class ProfileTests(unittest.TestCase):
             self.assertIn('filter="url(#halo-wide)"', languages)
             self.assertIn(">90.00%</text>", languages)
             self.assertNotIn('stroke="#f4ffff"', languages)
-            ElementTree.fromstring(languages)
+            root = ElementTree.fromstring(languages)
+            circles = root.findall(".//{http://www.w3.org/2000/svg}circle")
+            self.assertTrue(all("filter" not in c.attrib for c in circles))
+            self.assertEqual(len([c for c in circles if c.get("stroke","").startswith("url(#language-")]), 2)
+
+    def test_project_cards_keep_both_links_and_mobile_assets(self):
+        projects = [self.repo("cinderwake"), self.repo("future-tool"),
+                    dict(self.repo("hidden"), private=True)]
+        result = self.generate(projects, {"JavaScript": 100})
+        self.assertNotIn("<table", result)
+        self.assertIn('href="https://hublotcheung.github.io/cinderwake/"', result)
+        self.assertIn('href="https://github.com/HublotCheung/cinderwake">Source code', result)
+        self.assertIn('href="https://github.com/HublotCheung/future-tool"', result)
+        for repo in projects[:2]:
+            stem = profile.project_stem(repo)
+            self.assertIn(stem+"-mobile-dark.svg", result)
+            root = ElementTree.fromstring((self.root/f"images/{stem}-mobile-dark.svg").read_text())
+            self.assertEqual(root.get("width"), "470")
+        self.assertNotIn("hidden", result)
 
     def test_authenticated_listing_and_failure_are_explicit(self):
         with self.assertRaises(ValueError):

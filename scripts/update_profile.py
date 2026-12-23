@@ -282,16 +282,19 @@ def language_chart(languages, theme, mobile=False):
         fraction = count / total
         dash = (f'stroke-dasharray="{fraction*perimeter:.3f} {perimeter:.3f}" '
                 f'stroke-dashoffset="{-offset*perimeter:.3f}" transform="rotate(-90 {cx} {cy})"')
-        for thickness, opacity, effect in ((25, .38, ' filter="url(#halo-wide)"'),
-                                            (20, .7, ' filter="url(#halo-mid)"'),
-                                            (17, 1, "")):
-            body += (f'<circle cx="{cx}" cy="{cy}" r="{radius}" fill="none" stroke="{COLORS[i]}" '
-                     f'stroke-width="{thickness}" opacity="{opacity}"{effect} {dash}/>')
+        body += (
+            f'<defs><linearGradient id="language-{i}" x1="0%" y1="100%" x2="100%" y2="0%">'
+            f'<stop stop-color="{mix_rgb(COLORS[i], "#23304e", .32)}"/>'
+            f'<stop offset=".5" stop-color="{COLORS[i]}"/>'
+            f'<stop offset="1" stop-color="{mix_rgb(COLORS[i], "#ecfaff", .28)}"/>'
+            '</linearGradient></defs>'
+            f'<circle cx="{cx}" cy="{cy}" r="{radius}" fill="none" stroke="url(#language-{i})" '
+            f'stroke-width="17" {dash}/>')
         offset += fraction
         x, y, right = (34, 287 + i * 30, 442) if mobile else (267, 105 + i * 27, 572)
         body += f'<circle cx="{x}" cy="{y-5}" r="4" fill="{COLORS[i]}"/>'
-        body += text(x+15, y, name, COLORS[i])
-        body += neon_text(right, y, f"{fraction:.2%}", COLORS[i], 14, 'text-anchor="end"')
+        body += text(x+15, y, name, "#d4d9e5", 14, 'font-weight="400"')
+        body += text(right, y, f"{fraction:.2%}", COLORS[i], 14, 'text-anchor="end" font-weight="400"')
         body += text(right-78, y, byte_size(count), muted, 12, 'text-anchor="end"')
     body += neon_text(cx, cy, byte_size(total), fg, 22, 'text-anchor="middle"')
     body += text(cx, cy+23, "code size", muted, 12, 'text-anchor="middle"')
@@ -461,32 +464,59 @@ def identity_panel(mobile=False, about=False):
     )
 
 
-def project_intro(projects):
-    links = []
-    for repo in sorted(projects, key=lambda r: r["name"].lower()):
-        if (repo.get("private") or repo.get("fork") or repo.get("archived")
-                or repo["full_name"].lower().split("/")[0] != USER.lower()):
-            continue
-        name = PROJECT_LABELS.get(repo["name"], repo["name"])
-        name = escape(name).replace("[", "&#91;").replace("]", "&#93;")
-        links.append(f'[{name}](https://github.com/{repo["full_name"]})')
-    if not links:
+def visible_projects(projects):
+    return [r for r in sorted(projects, key=lambda r: r["name"].lower())
+            if not (r.get("private") or r.get("fork") or r.get("archived"))
+            and r["full_name"].split("/")[0].lower() == USER.lower()]
+
+
+def project_stem(repo):
+    return "project-" + hashlib.sha256(repo["full_name"].encode()).hexdigest()[:12]
+
+
+def project_card(repo, index, mobile=False):
+    width, height = (470, 128) if mobile else (900, 112)
+    name = PROJECT_LABELS.get(repo["name"], repo["name"])
+    game = repo["name"] in PROJECT_LABELS
+    color = COLORS[index % len(COLORS)]
+    display_name = name if len(name) <= (29 if mobile else 48) else name[:26 if mobile else 45]+"…"
+    body = (
+        f'<defs><linearGradient id="project-accent" gradientUnits="userSpaceOnUse" x1="28" y1="{height-1}" x2="{width-28}" y2="{height-1}">'
+        f'<stop stop-color="{color}"/><stop offset="1" stop-color="{mix_rgb(color,"#263047",.55)}"/>'
+        '</linearGradient></defs>'
+        f'<rect x=".5" y=".5" width="{width-1}" height="{height-1}" rx="20" fill="#08090d" stroke="#282a38"/>'
+        f'<path d="M 28 {height-1} H {width-28}" stroke="url(#project-accent)" opacity=".55"/>'
+        f'<g font-family="{FONT}" font-weight="400">'
+        + text(28, 29, "Browser game" if game else "Code project", color, 11, 'letter-spacing="1"')
+        + text(28, 62, display_name, "#e6e9f1", 25 if mobile else 29,
+               'font-weight="300" letter-spacing="-.5"')
+        + text(28, 99 if mobile else 89,
+               "Play in your browser · No download" if game else "Explore the project and its source", "#b7bbce", 12)
+        + text(width-30, 69, "↗", "#d4d9e5", 28, 'text-anchor="end" font-weight="300"')
+        + '</g>'
+    )
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" '
+            f'viewBox="0 0 {width} {height}" role="img" aria-labelledby="title">'
+            f'<title id="title">{escape(name)}</title>{body}</svg>\n')
+
+
+def project_intro(projects, versions=None):
+    visible = visible_projects(projects)
+    if not visible:
         return "Learning interaction design and game rules through small projects."
-    intro = "Exploring interaction design and game rules through " + ", ".join(links) + ",\nand learning a little with each project."
-    rows = ['<table width="100%">']
-    games = {"cinderwake", "iron-veil", "steel-frontier"}
-    for repo in sorted(projects, key=lambda r: r["name"].lower()):
-        if (repo.get("private") or repo.get("fork") or repo.get("archived")
-                or repo["full_name"].lower().split("/")[0] != USER.lower()):
-            continue
-        name = escape(PROJECT_LABELS.get(repo["name"], repo["name"])).replace("|", "&#124;")
-        name = name.replace("[", "&#91;").replace("]", "&#93;")
+    rows = ["Small games, curious experiments, and a little learning along the way."]
+    for repo in visible:
+        name = escape(PROJECT_LABELS.get(repo["name"], repo["name"]), quote=True)
         source = f'https://github.com/{repo["full_name"]}'
-        destination = f'https://hublotcheung.github.io/{repo["name"]}/' if repo["name"] in games else source
-        action = "Play now ↗" if repo["name"] in games else "Explore ↗"
-        rows.append(f'<tr><td width="65%"><a href="{source}">{name}</a></td>'
-                    f'<td><a href="{destination}">{action}</a></td></tr>')
-    return intro + "\n\n" + "\n".join(rows + ["</table>"])
+        game = repo["name"] in PROJECT_LABELS
+        destination = f'https://hublotcheung.github.io/{repo["name"]}/' if game else source
+        if versions is None:
+            rows.append(f'[{name}]({source})')
+            continue
+        card = picture(project_stem(repo), f"{name} — {'Play now' if game else 'Explore project'}", 900, versions)
+        rows.append(f'<p>\n<a href="{destination}">\n{card}\n</a>'
+                    + (f'<br>\n<a href="{source}">Source code ↗</a>' if game else '') + '\n</p>')
+    return "\n\n".join(rows)
 
 
 def snake_motion(source, segment=0):
@@ -863,6 +893,11 @@ def generate(public, projects, unavailable, languages, calendar, now, all_reposi
         raise ValueError(f"Missing calendar dates: {sorted(missing)}; refusing to replace them with zero.")
     days = {day: calendar[day] for day in dates}
     rendered = {}
+    for index, repo in enumerate(visible_projects(projects)):
+        for theme in THEMES:
+            for mobile in (False, True):
+                suffix = "-mobile" if mobile else ""
+                rendered[f"{project_stem(repo)}{suffix}-{theme}.svg"] = project_card(repo, index, mobile)
     for theme in THEMES:
         for mobile in (False, True):
             suffix = "-mobile" if mobile else ""
@@ -934,7 +969,7 @@ Let's share ideas and learn together. Try a game, explore the source, or leave y
 """
     readme_path = ROOT / "README.md"
     original = readme_path.read_text(encoding="utf-8")
-    result = replace_section(original, "PROJECTS", project_intro(projects))
+    result = replace_section(original, "PROJECTS", project_intro(projects, versions))
     result = replace_section(result, "PROFILE", block)
     if "<!-- IDENTITY:START -->" in original:
         result = replace_section(result, "IDENTITY", picture(
