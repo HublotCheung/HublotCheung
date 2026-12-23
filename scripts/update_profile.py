@@ -263,7 +263,7 @@ def svg(width, height, theme, title, body):
         f'{neon_bar(28, height-14, width-28)}'
         '</g>'
         f'<rect x=".5" y=".5" width="{width-1}" height="{height-1}" rx="22" fill="none" stroke="#282a38"/>'
-        f'<g font-family="{FONT}">'
+        f'<g font-family="{FONT}" font-weight="400" style="font-variant-numeric:tabular-nums">'
         f'{body}</g></svg>\n'
     )
 
@@ -272,10 +272,15 @@ def language_chart(languages, theme, mobile=False):
     _, fg, muted, border = THEMES[theme]
     items = language_items(languages)
     total = sum(languages.values())
-    cx, cy, radius = (235, 168, 70) if mobile else (138, 165, 65)
+    width = 470 if mobile else 900
+    cx, cy, radius = (235, 168, 70) if mobile else (158, 175, 70)
     body = text(28, 35, "Languages", fg, 18)
     body += text(28, 59, "All projects · Code bytes reported by GitHub Linguist", muted, 12)
     body += f'<circle cx="{cx}" cy="{cy}" r="{radius}" fill="none" stroke="{border}" stroke-width="17"/>'
+    legend_x, right, heading_y = (34, 442, 276) if mobile else (338, 872, 88)
+    body += text(legend_x+15, heading_y, "Language", muted, 12)
+    body += text(right-88, heading_y, "Code", muted, 12, 'text-anchor="end"')
+    body += text(right, heading_y, "Share", muted, 12, 'text-anchor="end"')
     offset = 0
     perimeter = 2 * math.pi * radius
     for i, (name, count) in enumerate(items):
@@ -286,16 +291,16 @@ def language_chart(languages, theme, mobile=False):
         body += (f'<circle cx="{cx}" cy="{cy}" r="{radius}" fill="none" '
                  f'stroke="url(#face-{COLORS[i][1:]})" stroke-width="17" {dash}/>')
         offset += fraction
-        x, y, right = (34, 287 + i * 30, 442) if mobile else (267, 105 + i * 27, 572)
+        x, y = legend_x, (302 if mobile else 116) + i*28
         body += f'<circle cx="{x}" cy="{y-5}" r="4" fill="{COLORS[i]}"/>'
         body += text(x+15, y, name, "#d4d9e5", 14, 'font-weight="400"')
         body += neon_text(right, y, f"{fraction:.2%}", COLORS[i], 14, 'text-anchor="end"')
-        body += text(right-78, y, byte_size(count), muted, 12, 'text-anchor="end"')
-    body += neon_text(cx, cy, byte_size(total), fg, 22, 'text-anchor="middle"')
+        body += text(right-88, y, byte_size(count), muted, 12, 'text-anchor="end"')
+    body += neon_text(cx, cy, byte_size(total), fg, 24, 'text-anchor="middle"')
     body += text(cx, cy+23, "code size", muted, 12, 'text-anchor="middle"')
     if not total:
-        body += text(28 if mobile else 265, 287 if mobile else 153, "No language data available", muted)
-    return svg(470 if mobile else 600, 478 if mobile else 275, theme, "Code bytes by language across all projects", body)
+        body += text(49 if mobile else 353, 302 if mobile else 154, "No language data available", muted)
+    return svg(width, 482 if mobile else 300, theme, "Code bytes by language across all projects", body)
 
 
 def trend_chart(days, theme, mobile=False):
@@ -305,11 +310,11 @@ def trend_chart(days, theme, mobile=False):
     span = end_x - 62
     peak = max(4, max(days.values(), default=0))
     peak = int(math.ceil(peak / 4) * 4)
-    body = text(28, 36, "Last 30 days", fg, 18)
+    body = text(28, 35, "Last 30 days", fg, 18)
     body += text(28, 59, "GitHub contributions · Commits, pull requests and issues", muted, 12)
     for i in range(5):
         y = 214 - i * 32
-        body += f'<path d="M 55 {y} H {width-30}" stroke="{border}"/>'
+        body += f'<path d="M 55 {y} H {width-30}" stroke="{border}" opacity=".65"/>'
         body += text(43, y + 4, peak * i // 4, muted, 11, 'text-anchor="end"')
     points = []
     dots = []
@@ -391,7 +396,7 @@ def identity_panel(mobile=False, about=False):
                      "learning to get the details right along the way.",
                      "Still learning, always curious.",
                      "Feedback and shared learning are always welcome."]
-        body = text(28, 33, "About me", "#7ce9f5", 17)
+        body = text(28, 35, "About me", "#7ce9f5", 18)
         for i, line in enumerate(lines):
             body += text(28, 63 + i * 25, line, "#d4d9e5", 15 if mobile else 16)
         return svg(width, 246 if mobile else 169, "dark", "About Hublot", body)
@@ -869,14 +874,14 @@ def skin_snake(source, days=None, mobile=False):
         '#snake-particles{display:none}.particle,.bite{animation:none!important}}</style></svg>'
     ))
     width, height = (470, 430) if mobile else (900, 425)
-    body = text(28, 36, "Contribution snake", "#e8eaf4", 19)
-    body += text(28, 60, "NEON PARTICLE TRAIL", "#b7bbce", 12)
+    body = text(28, 35, "Contribution snake", "#7ce9f5", 18)
+    body += text(28, 59, "30-day activity · Annual public contribution grid", "#b7bbce", 12)
     if days:
         counts = list(days.values())
-        metrics = [(sum(counts), "30-day contributions"), (sum(n > 0 for n in counts), "30-day active days"),
-                   (max(counts, default=0), "30-day daily peak")]
+        metrics = [(sum(counts), "Contributions"), (sum(n > 0 for n in counts), "Active days"),
+                   (max(counts, default=0), "Daily peak")]
         for i, (value, label) in enumerate(metrics):
-            x = 28 + i * (148 if mobile else 285)
+            x = 28 + i * ((width-56)/3)
             body += neon_text(x, 107, value, COLORS[i], 30)
             body += text(x, 133, label, "#d0d3e2", 12 if mobile else 14)
         body += text(28, 159, f"{min(days)} — {max(days)} · UTC", "#b7bbce", 12)
