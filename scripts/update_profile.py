@@ -289,7 +289,7 @@ def language_chart(languages, theme, mobile=False):
         x, y, right = (34, 287 + i * 30, 442) if mobile else (267, 105 + i * 27, 572)
         body += f'<circle cx="{x}" cy="{y-5}" r="4" fill="{COLORS[i]}"/>'
         body += text(x+15, y, name, "#d4d9e5", 14, 'font-weight="400"')
-        body += text(right, y, f"{fraction:.2%}", COLORS[i], 14, 'text-anchor="end" font-weight="400"')
+        body += neon_text(right, y, f"{fraction:.2%}", COLORS[i], 14, 'text-anchor="end"')
         body += text(right-78, y, byte_size(count), muted, 12, 'text-anchor="end"')
     body += neon_text(cx, cy, byte_size(total), fg, 22, 'text-anchor="middle"')
     body += text(cx, cy+23, "code size", muted, 12, 'text-anchor="middle"')
@@ -357,7 +357,7 @@ def overview_chart(week, total, project_count, private_count, total_bytes, langu
     return svg(470 if mobile else 900, 335 if mobile else 206, theme, "Development activity and repository statistics", body)
 
 
-def picture(stem, alt, width, versions):
+def picture(stem, alt, width, versions, joined=False):
     mobile = ""
     if stem + "-mobile-dark.svg" in versions:
         for theme in ("dark", "light"):
@@ -368,7 +368,8 @@ def picture(stem, alt, width, versions):
         '<picture>\n'
         + mobile +
         f'  <source media="(prefers-color-scheme: dark)" srcset="images/{stem}-dark.svg?v={versions[stem+"-dark.svg"]}">\n'
-        f'  <img src="images/{stem}-light.svg?v={versions[stem+"-light.svg"]}" alt="{alt}" width="{width}">\n'
+        f'  <img src="images/{stem}-light.svg?v={versions[stem+"-light.svg"]}" alt="{alt}" width="{width}"'
+        + (' align="top"' if joined else '') + '>\n'
         '</picture>'
     )
 
@@ -472,42 +473,68 @@ def project_card(projects, theme, mobile=False):
     body += text(28, 59, "A little learning with every project", "#b7bbce", 12)
     for i, repo in enumerate(visible):
         name = PROJECT_LABELS.get(repo["name"], repo["name"])
-        limit = 26 if mobile else 64
+        limit = 22 if mobile else 54
         label = name if len(name)<=limit else name[:limit-1]+"…"
         y = 98+i*row
         body += text(28, y, f"{i+1:02d}", "#b7bbce", 12)
         body += text(62, y, label, "#d4d9e5", 15, 'font-weight="400"')
-        body += text(width-28, y, "Browser game" if repo["name"] in PROJECT_LABELS else "Code project",
-                     "#b7bbce", 12, 'text-anchor="end"')
+        body += text(width*.73, y, "Play ↗" if repo["name"] in PROJECT_LABELS else "—",
+                     COLORS[0] if repo["name"] in PROJECT_LABELS else "#555b70", 13, 'text-anchor="middle"')
+        body += text(width*.91, y, "Source ↗", COLORS[1], 13, 'text-anchor="middle"')
         if i<len(visible)-1:
-            body += f'<path d="M 28 {y+17} H {width-28}" stroke="#29292e" opacity=".7"/>'
+            body += f'<path d="M 0 {78+(i+1)*row-.5} H {width}" stroke="#29292e"/>'
+    for x in (width*.64,width*.82):
+        body += f'<path d="M {x} 78 V {78+len(visible)*row}" stroke="#29292e"/>'
     if not visible:
         body += text(28, 98, "New projects are on the way", "#b7bbce", 14)
     return svg(width, 102+max(1,len(visible))*row, theme,
                "Games and projects: "+", ".join(PROJECT_LABELS.get(r["name"],r["name"]) for r in visible), body)
 
 
+def project_slices(projects, theme, mobile=False):
+    """Adjacent linked image slices reproduce one card within GitHub's README rules."""
+    source = project_card(projects, theme, mobile)
+    width, row = (470, 50) if mobile else (900, 44)
+    visible = visible_projects(projects)
+    def crop(x, y, w, h):
+        return re.sub(r'<svg\b[^>]*>', f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" '
+                      f'viewBox="{x} {y} {w} {h}" preserveAspectRatio="none" '
+                      + ('style="background:#08090d" ' if h == row else '')
+                      + f'role="img" aria-labelledby="title">', source, count=1)
+    pieces = {"projects-top": crop(0, 0, width, 78)}
+    for i, repo in enumerate(visible):
+        key = hashlib.sha256(repo["full_name"].encode()).hexdigest()[:12]
+        for label, start, size in (("name", 0, .64), ("play", .64, .18), ("source", .82, .18)):
+            pieces[f"projects-link-{key}-{label}"] = crop(round(start*width,2),78+i*row,round(size*width,2),row)
+    pieces["projects-bottom"] = crop(0,78+len(visible)*row,width,24)
+    return pieces
+
+
 def project_intro(projects, versions=None):
     visible = visible_projects(projects)
     if not visible:
         return "Learning interaction design and game rules through small projects."
-    plays, sources = [], []
+    if versions is None:
+        return "\n".join(f'[{escape(PROJECT_LABELS.get(r["name"],r["name"]))}](https://github.com/{r["full_name"]})'
+                         for r in visible)
+    def image(stem, alt, size):
+        return re.sub(r">\s+<", "><", picture(stem, escape(alt, quote=True), size, versions, joined=True))
+    rows = [image("projects-top","Games and projects", "100%")]
     for repo in visible:
-        name = escape(PROJECT_LABELS.get(repo["name"], repo["name"]), quote=True)
+        name = PROJECT_LABELS.get(repo["name"], repo["name"])
         source = f'https://github.com/{repo["full_name"]}'
         game = repo["name"] in PROJECT_LABELS
         destination = f'https://hublotcheung.github.io/{repo["name"]}/' if game else source
-        sources.append(f'<a href="{source}">{name}</a>')
+        key = hashlib.sha256(repo["full_name"].encode()).hexdigest()[:12]
+        prefix = f"projects-link-{key}-"
+        main = f'<a href="{source}">{image(prefix+"name",name,"64%")}</a>'
+        play = image(prefix+"play", f"Play {name}" if game else " ", "18%")
         if game:
-            plays.append(f'<a href="{destination}">{name}</a>')
-    rows = []
-    if versions is not None:
-        names = ", ".join(PROJECT_LABELS.get(r["name"],r["name"]) for r in visible)
-        rows.append(picture("projects", escape("Games & projects: "+names, quote=True), 900, versions))
-    if plays:
-        rows.append('<p><strong>Play</strong> &nbsp; '+" · ".join(plays)+'</p>')
-    rows.append('<p><strong>Source</strong> &nbsp; '+" · ".join(sources)+'</p>')
-    return "\n\n".join(rows)
+            play = f'<a href="{destination}">{play}</a>'
+        code = f'<a href="{source}">{image(prefix+"source",f"Source: {name}","18%")}</a>'
+        rows.append(main+play+code)
+    rows.append(image("projects-bottom"," ", "100%"))
+    return '<p>\n'+"<br>".join(rows)+'\n</p>'
 
 
 def snake_motion(source, segment=0):
@@ -887,7 +914,8 @@ def generate(public, projects, unavailable, languages, calendar, now, all_reposi
     for theme in THEMES:
         for mobile in (False, True):
             suffix = "-mobile" if mobile else ""
-            rendered[f"projects{suffix}-{theme}.svg"] = project_card(projects, theme, mobile)
+            for stem, content in project_slices(projects, theme, mobile).items():
+                rendered[f"{stem}{suffix}-{theme}.svg"] = content
             rendered[f"identity{suffix}-{theme}.svg"] = identity_panel(mobile)
             rendered[f"about{suffix}-{theme}.svg"] = identity_panel(mobile, about=True)
         rendered[f"languages-{theme}.svg"] = language_chart(languages, theme)
@@ -988,6 +1016,11 @@ Let's share ideas and learn together. Try a game, explore the source, or leave y
     # Retire only the previous generator's per-project cards.
     for obsolete in assets.glob("project-*.svg"):
         if re.fullmatch(r"project-[0-9a-f]{12}(?:-mobile)?-(?:dark|light)\.svg", obsolete.name):
+            obsolete.unlink()
+    for obsolete in assets.glob("projects*.svg"):
+        if obsolete.name not in rendered and re.fullmatch(
+                r"projects(?:-link-[0-9a-f]{12}-(?:name|play|source))?(?:-mobile)?-(?:dark|light)\.svg",
+                obsolete.name):
             obsolete.unlink()
     for name, content in rendered.items():
         (assets / name).write_text(content, encoding="utf-8")

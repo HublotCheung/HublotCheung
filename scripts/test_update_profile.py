@@ -351,16 +351,26 @@ class ProfileTests(unittest.TestCase):
         result = self.generate(projects, {"JavaScript": 100})
         self.assertNotIn("<table", result)
         self.assertIn('href="https://hublotcheung.github.io/cinderwake/"', result)
-        self.assertIn('href="https://github.com/HublotCheung/cinderwake">CINDERWAKE', result)
+        self.assertIn('href="https://github.com/HublotCheung/cinderwake"><picture>', result)
         self.assertIn('href="https://github.com/HublotCheung/future-tool"', result)
-        self.assertEqual(result.split("<!-- PROJECTS:START -->")[1].split("<!-- PROJECTS:END -->")[0].count("<picture>"), 1)
-        self.assertIn("projects-mobile-dark.svg", result)
-        root = ElementTree.fromstring((self.root/"images/projects-mobile-dark.svg").read_text())
+        section = result.split("<!-- PROJECTS:START -->")[1].split("<!-- PROJECTS:END -->")[0]
+        self.assertEqual(section.count("<p>"), 1)
+        self.assertEqual(section.count("<picture>"), 8)
+        self.assertNotIn("<strong>Play", section)
+        self.assertIn("projects-top-mobile-dark.svg", result)
+        root = ElementTree.fromstring((self.root/"images/projects-top-mobile-dark.svg").read_text())
         self.assertEqual(root.get("width"), "470")
         self.assertLess(int(root.get("height")), 300)
         self.assertIn("CINDERWAKE", "".join(root.itertext()))
         self.assertIn("future-tool", "".join(root.itertext()))
         self.assertNotIn("hidden", result)
+        slices = profile.project_slices(projects, "dark", True)
+        self.assertEqual(len(slices),8)
+        for repo in projects[:2]:
+            key=hashlib.sha256(repo["full_name"].encode()).hexdigest()[:12]
+            widths=[float(ElementTree.fromstring(slices[f"projects-link-{key}-{part}"]).get("width"))
+                    for part in ("name","play","source")]
+            self.assertAlmostEqual(sum(widths),470)
 
     def test_authenticated_listing_and_failure_are_explicit(self):
         with self.assertRaises(ValueError):
