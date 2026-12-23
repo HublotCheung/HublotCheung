@@ -15,10 +15,10 @@
 
 <!-- ABOUT:START -->
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="images/about-mobile-dark.svg?v=1c8c56c0ec02">
-  <source media="(max-width: 600px)" srcset="images/about-mobile-light.svg?v=1c8c56c0ec02">
-  <source media="(prefers-color-scheme: dark)" srcset="images/about-dark.svg?v=25bcfd7a7b09">
-  <img src="images/about-light.svg?v=25bcfd7a7b09" alt="Hi, I'm Hublot, a beginner in software development. I enjoy making little games and fun projects. I turn ideas into code and learn to get the details right. Still learning, always curious. Feedback and shared learning are always welcome." width="900">
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="images/about-mobile-dark.svg?v=db7c30390422">
+  <source media="(max-width: 600px)" srcset="images/about-mobile-light.svg?v=db7c30390422">
+  <source media="(prefers-color-scheme: dark)" srcset="images/about-dark.svg?v=68c5f6340957">
+  <img src="images/about-light.svg?v=68c5f6340957" alt="Hi, I'm Hublot, a beginner in software development. I enjoy making little games and fun projects. I turn ideas into code and learn to get the details right. Still learning, always curious. Feedback and shared learning are always welcome." width="900">
 </picture>
 <!-- ABOUT:END -->
 
@@ -34,10 +34,10 @@
 ## Development log
 
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="images/overview-mobile-dark.svg?v=2e7f5d8e1e16">
-  <source media="(max-width: 600px)" srcset="images/overview-mobile-light.svg?v=2e7f5d8e1e16">
-  <source media="(prefers-color-scheme: dark)" srcset="images/overview-dark.svg?v=7455329ea55d">
-  <img src="images/overview-light.svg?v=7455329ea55d" alt="62 contributions over 7 days; 5 active days; 7 repositories, 2 private; 6 projects; 10.7 MB of code" width="900">
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="images/overview-mobile-dark.svg?v=ef6d1767bdd6">
+  <source media="(max-width: 600px)" srcset="images/overview-mobile-light.svg?v=ef6d1767bdd6">
+  <source media="(prefers-color-scheme: dark)" srcset="images/overview-dark.svg?v=8ab0372b9f89">
+  <img src="images/overview-light.svg?v=8ab0372b9f89" alt="63 contributions over 7 days; 5 active days; 7 repositories, 2 private; 6 projects; 10.7 MB of code" width="900">
 </picture>
 
 2026-12-17 — 2026-12-23 · UTC
@@ -50,17 +50,17 @@
 </picture>
 
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="images/contributions-mobile-dark.svg?v=9f153ae221a7">
-  <source media="(max-width: 600px)" srcset="images/contributions-mobile-light.svg?v=9f153ae221a7">
-  <source media="(prefers-color-scheme: dark)" srcset="images/contributions-dark.svg?v=adf126621713">
-  <img src="images/contributions-light.svg?v=adf126621713" alt="GitHub contributions over the last 30 days" width="900">
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="images/contributions-mobile-dark.svg?v=e7e8330472ae">
+  <source media="(max-width: 600px)" srcset="images/contributions-mobile-light.svg?v=e7e8330472ae">
+  <source media="(prefers-color-scheme: dark)" srcset="images/contributions-dark.svg?v=abbdd7e60c4d">
+  <img src="images/contributions-light.svg?v=abbdd7e60c4d" alt="GitHub contributions over the last 30 days" width="900">
 </picture>
 
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="images/snake-mobile-dark.svg?v=5936373c8163">
-  <source media="(max-width: 600px)" srcset="images/snake-mobile-light.svg?v=a42727cf4bd2">
-  <source media="(prefers-color-scheme: dark)" srcset="images/snake-dark.svg?v=c875010d84b2">
-  <img src="images/snake-light.svg?v=a85ed45dd691" alt="Neon contribution snake: 209 contributions in 30 days, 19 active days, daily peak 46. Annual public cells and 30-day statistics use different scopes." width="900">
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="images/snake-mobile-dark.svg?v=cb23bf74c6c3">
+  <source media="(max-width: 600px)" srcset="images/snake-mobile-light.svg?v=017c0b510167">
+  <source media="(prefers-color-scheme: dark)" srcset="images/snake-dark.svg?v=dabae0389be2">
+  <img src="images/snake-light.svg?v=a694d67cee2c" alt="Neon contribution snake: 210 contributions in 30 days, 19 active days, daily peak 46. Annual public cells and 30-day statistics use different scopes." width="900">
 </picture>
 
 ## Let's connect
@@ -73,5 +73,5 @@ Let's share ideas and learn together. Try a game, explore the source, or leave y
 
 ---
 
-**Last updated**: 2026-12-23 15:04 (UTC+8)
+**Last updated**: 2026-12-23 15:14 (UTC+8)
 <!-- PROFILE:END -->
