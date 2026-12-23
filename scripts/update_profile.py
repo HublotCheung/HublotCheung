@@ -181,7 +181,8 @@ def collect_calendar(token, now):
 def language_items(languages):
     items = sorted(languages.items(), key=lambda item: (-item[1], item[0]))
     if len(items) > 6:
-        items = items[:5] + [("Other", sum(n for _, n in items[5:]))]
+        items = sorted(items[:5] + [("Other", sum(n for _, n in items[5:]))],
+                       key=lambda item: (-item[1], item[0]))
     return items
 
 
@@ -273,7 +274,7 @@ def language_chart(languages, theme, mobile=False):
     items = language_items(languages)
     total = sum(languages.values())
     width = 470 if mobile else 900
-    cx, cy, radius = (235, 168, 70) if mobile else (158, 175, 70)
+    cx, cy, radius = (235, 168, 70) if mobile else (158, 195, 70)
     body = text(28, 35, "Languages", fg, 18)
     body += text(28, 59, "All projects · Code bytes reported by GitHub Linguist", muted, 12)
     body += f'<circle cx="{cx}" cy="{cy}" r="{radius}" fill="none" stroke="{border}" stroke-width="17"/>'
@@ -291,16 +292,20 @@ def language_chart(languages, theme, mobile=False):
         body += (f'<circle cx="{cx}" cy="{cy}" r="{radius}" fill="none" '
                  f'stroke="url(#face-{COLORS[i][1:]})" stroke-width="17" {dash}/>')
         offset += fraction
-        x, y = legend_x, (302 if mobile else 116) + i*28
+        x, y = legend_x, (302 if mobile else 116) + i*(40 if mobile else 38)
         body += f'<circle cx="{x}" cy="{y-5}" r="4" fill="{COLORS[i]}"/>'
         body += text(x+15, y, name, "#d4d9e5", 14, 'font-weight="400"')
         body += neon_text(right, y, f"{fraction:.2%}", COLORS[i], 14, 'text-anchor="end"')
         body += text(right-88, y, byte_size(count), muted, 12, 'text-anchor="end"')
+        track = right-x-15
+        body += f'<rect x="{x+15}" y="{y+9}" width="{track}" height="4" rx="2" fill="#202431"/>'
+        body += (f'<rect class="language-bar" data-language="{escape(name,quote=True)}" data-bytes="{count}" '
+                 f'x="{x+15}" y="{y+9}" width="{track*fraction:.3f}" height="4" rx="2" fill="url(#face-{COLORS[i][1:]})"/>')
     body += neon_text(cx, cy, byte_size(total), fg, 24, 'text-anchor="middle"')
     body += text(cx, cy+23, "code size", muted, 12, 'text-anchor="middle"')
     if not total:
         body += text(49 if mobile else 353, 302 if mobile else 154, "No language data available", muted)
-    return svg(width, 482 if mobile else 300, theme, "Code bytes by language across all projects", body)
+    return svg(width, 550 if mobile else 354, theme, "Code bytes by language across all projects", body)
 
 
 def trend_chart(days, theme, mobile=False):
@@ -397,9 +402,22 @@ def identity_panel(mobile=False, about=False):
                      "Still learning, always curious.",
                      "Feedback and shared learning are always welcome."]
         body = text(28, 35, "About me", "#7ce9f5", 18)
+        body += (
+            '<style>@keyframes about-orbit{0%,100%{transform:translate(0px,0px)}'
+            '50%{transform:translate(0px,-4px)}}'
+            '@keyframes about-signal{0%,100%{opacity:.4}50%{opacity:1}}'
+            '@media(prefers-reduced-motion:reduce){.about-orbit,.about-signal{animation:none!important}}</style>'
+            f'<g transform="translate({width-62} 28)" aria-hidden="true">'
+            '<g class="about-orbit" style="animation:about-orbit 4s ease-in-out infinite">'
+            '<path d="M -12 -5 L -18 0 L -12 5 M 12 -5 L 18 0 L 12 5" '
+            'fill="none" stroke="#b7a6ff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>'
+            '<circle class="about-signal" r="2.5" fill="#7ce9f5" style="animation:about-signal 4s ease-in-out infinite"/>'
+            '</g></g>'
+        )
         for i, line in enumerate(lines):
-            body += text(28, 63 + i * 25, line, "#d4d9e5", 15 if mobile else 16)
-        return svg(width, 246 if mobile else 169, "dark", "About Hublot", body)
+            y = (70+i*25+(10 if i>=1 else 0)+(8 if i>=5 else 0)) if mobile else (70,104,132,166)[i]
+            body += text(28, y, line, "#e8eaf4" if i==0 else "#b7bbce", 15 if mobile else 16)
+        return svg(width, 274 if mobile else 202, "dark", "About Hublot", body)
     head = (
         '<linearGradient id="type" x1="0%" y1="80%" x2="100%" y2="10%">'
         '<stop stop-color="#70e6f4"/><stop offset=".38" stop-color="#b9f5ff"/>'
@@ -451,7 +469,7 @@ def identity_panel(mobile=False, about=False):
         f'<g text-anchor="middle" font-family="{FONT}">'
         '<text x="600" y="107" fill="#a0a1aa" font-size="15" letter-spacing="3.5">'
         'GAMES. IDEAS. LITTLE EXPERIMENTS</text>'
-        '<text x="600" y="232" fill="url(#type)" font-size="108" font-weight="600" letter-spacing="-2">Hublot Cheung</text>'
+        '<text x="600" y="232" fill="url(#type)" font-size="108" font-weight="500" letter-spacing="-2" word-spacing="6">Hublot Cheung</text>'
         '<text x="600" y="298" fill="#e2e2e9" font-size="30" font-weight="400" letter-spacing="-.5">A little slow, a little fast</text>'
         '<text x="600" y="348" fill="#9a9ba6" font-size="17">Learning to build things worth playing</text>'
         '<text x="600" y="498" fill="#81838f" font-size="10" letter-spacing="1.5">© HUBLOT CHEUNG</text>'
@@ -467,9 +485,13 @@ def visible_projects(projects):
             and r["full_name"].split("/")[0].lower() == USER.lower()]
 
 
+def project_type(repo):
+    return "Game" if repo["name"] in PROJECT_LABELS else "Tool" if repo["name"] == "pupu-studio" else "Project"
+
+
 def project_card(projects, theme, mobile=False):
     visible = visible_projects(projects)
-    width, row = (470, 50) if mobile else (900, 44)
+    width, row = (470, 64) if mobile else (900, 56)
     body = text(28, 35, "Small games & experiments", COLORS[0], 18)
     body += text(28, 59, "A little learning with every project", "#b7bbce", 12)
     for i, repo in enumerate(visible):
@@ -479,9 +501,14 @@ def project_card(projects, theme, mobile=False):
         y = 98+i*row
         body += text(28, y, f"{i+1:02d}", "#b7bbce", 12)
         body += text(62, y, label, "#d4d9e5", 15, 'font-weight="400"')
-        body += text(width*.73, y, "Play ↗" if repo["name"] in PROJECT_LABELS else "—",
-                     COLORS[0] if repo["name"] in PROJECT_LABELS else "#555b70", 13, 'text-anchor="middle"')
-        body += text(width*.91, y, "Source ↗", COLORS[1], 13, 'text-anchor="middle"')
+        body += text(62, y+18, project_type(repo), "#b7bbce", 11)
+        for center, caption, fill, ink in ((width*.73, "Play ↗", "#142d35", COLORS[0]),
+                                          (width*.91, "Source ↗", "#272238", COLORS[1])):
+            if center==width*.73 and repo["name"] not in PROJECT_LABELS:
+                continue
+            button_width = 74 if mobile else 106
+            body += f'<rect x="{center-button_width/2}" y="{y-10}" width="{button_width}" height="30" rx="9" fill="{fill}"/>'
+            body += text(center, y+10, caption, ink, 13, 'text-anchor="middle"')
         if i<len(visible)-1:
             body += f'<path d="M 0 {78+(i+1)*row-.5} H {width}" stroke="#29292e"/>'
     for x in (width*.64,width*.82):
@@ -495,7 +522,7 @@ def project_card(projects, theme, mobile=False):
 def project_slices(projects, theme, mobile=False):
     """Adjacent linked image slices reproduce one card within GitHub's README rules."""
     source = project_card(projects, theme, mobile)
-    width, row = (470, 50) if mobile else (900, 44)
+    width, row = (470, 64) if mobile else (900, 56)
     visible = visible_projects(projects)
     def crop(x, y, w, h):
         return re.sub(r'<svg\b[^>]*>', f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" '
@@ -528,11 +555,11 @@ def project_intro(projects, versions=None):
         destination = f'https://hublotcheung.github.io/{repo["name"]}/' if game else source
         key = hashlib.sha256(repo["full_name"].encode()).hexdigest()[:12]
         prefix = f"projects-link-{key}-"
-        main = f'<a href="{source}">{image(prefix+"name",name,"64%")}</a>'
+        main = image(prefix+"name",f"{name} · {project_type(repo)}","64%")
         play = image(prefix+"play", f"Play {name}" if game else " ", "18%")
         if game:
-            play = f'<a href="{destination}">{play}</a>'
-        code = f'<a href="{source}">{image(prefix+"source",f"Source: {name}","18%")}</a>'
+            play = f'<a href="{destination}" title="{escape(f"Play {name} in your browser",quote=True)}">{play}</a>'
+        code = f'<a href="{source}" title="{escape(f"View source code for {name}",quote=True)}">{image(prefix+"source",f"Source: {name}","18%")}</a>'
         rows.append(main+play+code)
     rows.append(image("projects-bottom"," ", "100%"))
     return '<p>\n'+"<br>".join(rows)+'\n</p>'
@@ -835,6 +862,41 @@ def replace_section(original, name, body):
     return original.split(start)[0] + start + "\n" + body.rstrip() + "\n" + end + original.split(end)[1]
 
 
+def calendar_annotations(source, end_day, mobile=False):
+    """Label months only when the grid geometry agrees with the dated UTC snapshot."""
+    root = ElementTree.fromstring(source)
+    cells = sorted((float(c.get("x")), float(c.get("y")))
+                   for c in root.iter() if "c" in c.get("class","").split())
+    if not cells:
+        return source
+    end = datetime.fromisoformat(end_day).date()
+    start = end-timedelta(days=len(cells)-1)
+    first_row = (start.weekday()+1)%7
+    mapping = {}
+    for i, (x,y) in enumerate(cells):
+        day = start+timedelta(days=i)
+        if abs(y-(2+16*((day.weekday()+1)%7)))>.01 or abs(x-(cells[0][0]+16*((i+first_row)//7)))>.01:
+            return source
+        mapping[(x,y)] = day
+    months = ("Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec")
+    labels, last_x = [], -1000
+    for (x,y), day in mapping.items():
+        if day.day==1 and x-last_x >= (115 if mobile else 42):
+            label = months[day.month-1]
+            if day.month==1:
+                label += f" '{day.year%100:02d}"
+            labels.append(text(x, -21, label, "#b7bbce", 18 if mobile else 10))
+            last_x=x
+    def dated(match):
+        tag = match[0]
+        cell = ElementTree.fromstring(tag)
+        day = mapping.get((float(cell.get("x")),float(cell.get("y"))))
+        return tag[:-2]+f'><title>{day.isoformat()}</title></rect>' if day else tag
+    source = re.sub(r'<rect\b[^>]*class="c(?: [^"]*)?"[^>]*/>', dated, source)
+    return source.replace("</svg>", '<g id="calendar-months" aria-label="Calendar months">'
+                          +"".join(labels)+"</g></svg>")
+
+
 def skin_snake(source, days=None, mobile=False):
     """为原始轨迹添加粒子与仪表；统计独立标明时间窗口和数据口径。"""
     previous = re.search(r"<!--SNAKE:START-->(.*?)<!--SNAKE:END-->", source, re.S)
@@ -857,6 +919,8 @@ def skin_snake(source, days=None, mobile=False):
     raw = source
     for key, value in palette.items():
         source = re.sub(rf"(--{key}\s*:)[^;}}]+", rf"\g<1>{value}", source)
+    if days:
+        source = calendar_annotations(source, max(days), mobile)
     trail = snake_tail_motion(source)
     effects = particle_effects(source, trail)
     body_layer = snake_body_layers(source, trail)
@@ -869,7 +933,7 @@ def skin_snake(source, days=None, mobile=False):
         '.snake-facing,.snake-jaw{animation:none!important}'
         '#snake-particles{display:none}.particle,.bite{animation:none!important}}</style></svg>'
     ))
-    width, height = (470, 430) if mobile else (900, 425)
+    width, height = (470, 450) if mobile else (900, 445)
     body = text(28, 35, "Contribution snake", "#7ce9f5", 18)
     body += text(28, 59, "30-day activity · Annual public contribution grid", "#b7bbce", 12)
     if days:
@@ -880,26 +944,29 @@ def skin_snake(source, days=None, mobile=False):
             x = 28 + i * ((width-56)/3)
             body += neon_text(x, 107, value, COLORS[i], 30)
             body += text(x, 133, label, "#d0d3e2", 12 if mobile else 14)
-        body += text(28, 159, f"{min(days)} — {max(days)} · UTC", "#b7bbce", 12)
-    body += text(28, 190, "Past year · Public contribution cells", "#d0d3e2", 12)
+        body += text(28, 157, "From · UTC", "#b7bbce", 11)
+        body += text(28, 178, min(days), "#d4d9e5", 14)
+        body += text(width/2+10, 157, "Through · UTC", "#b7bbce", 11)
+        body += text(width/2+10, 178, max(days), "#d4d9e5", 14)
+    body += text(28, 210, "Past year · Public contribution cells", "#d0d3e2", 12)
     # Nested viewBox preserves all original coordinates and avoids clipping moving segments.
-    grid_y, grid_h = (198, 103) if mobile else (198, 185)
+    grid_y, grid_h = (218, 103) if mobile else (218, 185)
     source = re.sub(r'<svg\b[^>]*>', (
         f'<svg x="20" y="{grid_y}" width="{width-40}" height="{grid_h}" '
         f'viewBox="{viewbox.group(1)}" xmlns="http://www.w3.org/2000/svg">'
     ), source, count=1)
     # Keep a non-rendered original for exact repeatable restyling, including upstream CSS.
     body += f'<metadata id="snake-source">{escape(raw)}</metadata>' + source
-    footer = 327 if mobile else 391
+    footer = 347 if mobile else 411
     body += text(28, footer, "Intensity", "#d0d3e2", 12)
     body += text(98, footer, "Low", "#b7bbce", 12)
     for i, key in enumerate(("ce", "c1", "c2", "c3", "c4")):
         body += f'<rect x="{130+i*20}" y="{footer-11}" width="13" height="13" rx="3" fill="{palette[key]}" stroke="#44485c"/>'
     body += text(237, footer, "High", "#b7bbce", 12)
-    body += text(28 if mobile else 340, 357 if mobile else footer,
+    body += text(28 if mobile else 340, 377 if mobile else footer,
                  "Progress bar: cells eaten during this loop", "#b7bbce", 12)
     if mobile:
-        body += text(28, 386, "Looping animation · Not a live score", "#b7bbce", 12)
+        body += text(28, 406, "Looping animation · Not a live score", "#b7bbce", 12)
     return svg(width, height, "dark", "Neon contribution snake and contribution statistics", body)
 
 

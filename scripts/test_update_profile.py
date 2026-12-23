@@ -175,11 +175,12 @@ class ProfileTests(unittest.TestCase):
         self.assertEqual(profile.skin_snake(result, days), result)
         self.assertIn('id="snake-particles"', result)
         self.assertIn("prefers-reduced-motion", result)
-        self.assertIn("2026-12-21 — 2026-12-22", result)
+        self.assertIn(">2026-12-21</text>", result)
+        self.assertIn(">2026-12-22</text>", result)
         updated = profile.skin_snake(result, {"2026-12-23": 9}, mobile=True)
         self.assertIn(">9</text>", updated)
         self.assertNotIn("2026-12-21 —", updated)
-        self.assertIn('viewBox="0 0 470 430"', updated)
+        self.assertIn('viewBox="0 0 470 450"', updated)
         ElementTree.fromstring(updated)
 
     def test_particles_emit_from_path_then_move_and_expire_independently(self):
@@ -351,7 +352,7 @@ class ProfileTests(unittest.TestCase):
         result = self.generate(projects, {"JavaScript": 100})
         self.assertNotIn("<table", result)
         self.assertIn('href="https://hublotcheung.github.io/cinderwake/"', result)
-        self.assertIn('href="https://github.com/HublotCheung/cinderwake"><picture>', result)
+        self.assertIn('href="https://github.com/HublotCheung/cinderwake" title="View source code for CINDERWAKE"', result)
         self.assertIn('href="https://github.com/HublotCheung/future-tool"', result)
         section = result.split("<!-- PROJECTS:START -->")[1].split("<!-- PROJECTS:END -->")[0]
         self.assertEqual(section.count("<p>"), 1)
@@ -364,6 +365,8 @@ class ProfileTests(unittest.TestCase):
         self.assertIn("CINDERWAKE", "".join(root.itertext()))
         self.assertIn("future-tool", "".join(root.itertext()))
         self.assertNotIn("hidden", result)
+        self.assertIn("Play CINDERWAKE in your browser", result)
+        self.assertNotIn('href="https://github.com/HublotCheung/cinderwake"><picture>', result)
         slices = profile.project_slices(projects, "dark", True)
         self.assertEqual(len(slices),8)
         for repo in projects[:2]:
@@ -371,6 +374,26 @@ class ProfileTests(unittest.TestCase):
             widths=[float(ElementTree.fromstring(slices[f"projects-link-{key}-{part}"]).get("width"))
                     for part in ("name","play","source")]
             self.assertAlmostEqual(sum(widths),470)
+
+    def test_language_bars_sort_and_use_the_same_gradients_as_arcs(self):
+        chart = ElementTree.fromstring(profile.language_chart({"Java": 40, "CSS": 10, "HTML": 50}, "dark"))
+        ns="{http://www.w3.org/2000/svg}"
+        bars=chart.findall(f".//{ns}rect[@class='language-bar']")
+        self.assertEqual([b.get("data-language") for b in bars],["HTML","Java","CSS"])
+        self.assertEqual([int(b.get("data-bytes")) for b in bars],[50,40,10])
+        widths=[float(b.get("width")) for b in bars]
+        self.assertAlmostEqual(widths[0]/widths[-1],5)
+        arcs=[c.get("stroke") for c in chart.findall(f".//{ns}circle") if c.get("stroke","").startswith("url(#face-")]
+        self.assertEqual([b.get("fill") for b in bars],arcs)
+
+    def test_calendar_months_require_matching_weekday_geometry(self):
+        source='<svg>'+''.join(f'<rect class="c" x="{2+16*(i//7)}" y="{2+16*(i%7)}"/>' for i in range(10))+'</svg>'
+        labeled=profile.calendar_annotations(source,"2027-01-05")
+        root=ElementTree.fromstring(labeled)
+        self.assertEqual([r.find("title").text for r in root.findall("rect")][:1],["2026-12-27"])
+        self.assertEqual(root.findall("rect")[-1].find("title").text,"2027-01-05")
+        self.assertIn("Jan &#x27;27",labeled)
+        self.assertEqual(profile.calendar_annotations(source,"2027-01-06"),source)
 
     def test_authenticated_listing_and_failure_are_explicit(self):
         with self.assertRaises(ValueError):
