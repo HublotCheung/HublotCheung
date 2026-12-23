@@ -408,13 +408,21 @@ def identity_panel(mobile=False, about=False):
         '<stop offset=".25" stop-color="#73d7ed"/><stop offset=".52" stop-color="#b1a3ff"/>'
         '<stop offset=".77" stop-color="#d39bbd"/><stop offset="1" stop-color="#08090d" stop-opacity="0"/>'
         '</linearGradient>'
-        '<radialGradient id="blue"><stop stop-color="#48b9e0" stop-opacity=".18"/>'
-        '<stop offset="1" stop-color="#48b9e0" stop-opacity="0"/></radialGradient>'
-        '<radialGradient id="violet"><stop stop-color="#9364f0" stop-opacity=".2"/>'
-        '<stop offset="1" stop-color="#9364f0" stop-opacity="0"/></radialGradient>'
-        '<filter id="soft"><feGaussianBlur stdDeviation="8"/></filter>'
-        '<filter id="core"><feGaussianBlur stdDeviation="2"/></filter>'
+        '<filter id="arc-halo" filterUnits="userSpaceOnUse" x="0" y="0" width="1200" height="580">'
+        '<feGaussianBlur stdDeviation="22"/></filter>'
+        '<filter id="soft" filterUnits="userSpaceOnUse" x="0" y="0" width="1200" height="580">'
+        '<feGaussianBlur stdDeviation="8"/></filter>'
+        '<filter id="core" filterUnits="userSpaceOnUse" x="0" y="0" width="1200" height="580">'
+        '<feGaussianBlur stdDeviation="2"/></filter>'
     )
+    def arc(path):
+        return (
+            f'<g fill="none" stroke="url(#line)" stroke-linecap="round">'
+            f'<path d="{path}" stroke-width="46" opacity=".16" filter="url(#arc-halo)"/>'
+            f'<path d="{path}" stroke-width="18" opacity=".26" filter="url(#soft)"/>'
+            f'<path d="{path}" stroke-width="6" opacity=".5" filter="url(#core)"/>'
+            f'<path d="{path}" stroke-width="1.5"/></g>'
+        )
     if mobile:
         return (
             '<svg xmlns="http://www.w3.org/2000/svg" width="600" height="580" viewBox="0 0 600 580" '
@@ -422,7 +430,6 @@ def identity_panel(mobile=False, about=False):
             '<title id="title">Hublot Cheung — A little slow, a little fast</title>'
             f'<defs>{head}<clipPath id="clip"><rect width="600" height="580" rx="28"/></clipPath></defs>'
             '<g clip-path="url(#clip)"><rect width="600" height="580" fill="#08090d"/>'
-            '<ellipse cx="320" cy="548" rx="280" ry="135" fill="url(#violet)"/>'
             f'<g text-anchor="middle" font-family="{FONT}">'
             '<text x="300" y="86" fill="#a0a1aa" font-size="13" letter-spacing="2.2">'
             'GAMES. IDEAS. LITTLE EXPERIMENTS</text>'
@@ -432,11 +439,7 @@ def identity_panel(mobile=False, about=False):
             '<text x="300" y="419" fill="#9a9ba6" font-size="15">Learning to build things worth playing</text>'
             '<text x="300" y="550" fill="#81838f" font-size="10" letter-spacing="1.5">© HUBLOT CHEUNG</text>'
             '</g>'
-            '<path d="M 70 503 Q 300 454 530 503" stroke="url(#line)" stroke-width="16" opacity=".26" '
-            'filter="url(#soft)" fill="none"/>'
-            '<path d="M 70 503 Q 300 454 530 503" stroke="url(#line)" stroke-width="5.5" opacity=".5" '
-            'filter="url(#core)" fill="none"/>'
-            '<path d="M 70 503 Q 300 454 530 503" stroke="url(#line)" stroke-width="1.4" fill="none"/>'
+            f'{arc("M 70 503 Q 300 454 530 503")}'
             '</g></svg>\n'
         )
     return (
@@ -445,22 +448,15 @@ def identity_panel(mobile=False, about=False):
         '<title id="title">Hublot Cheung — A little slow, a little fast</title>'
         f'<defs>{head}<clipPath id="clip"><rect width="1200" height="530" rx="28"/></clipPath></defs>'
         '<g clip-path="url(#clip)"><rect width="1200" height="530" fill="#08090d"/>'
-        '<ellipse cx="480" cy="501" rx="345" ry="124" fill="url(#blue)"/>'
-        '<ellipse cx="733" cy="500" rx="335" ry="147" fill="url(#violet)"/>'
         f'<g text-anchor="middle" font-family="{FONT}">'
         '<text x="600" y="107" fill="#a0a1aa" font-size="15" letter-spacing="3.5">'
         'GAMES. IDEAS. LITTLE EXPERIMENTS</text>'
-        '<text x="600" y="224" fill="url(#type)" font-size="92" font-weight="300" letter-spacing="-1" '
-        'transform="translate(0 -22.4) scale(1 1.10)">Hublot Cheung</text>'
+        '<text x="600" y="232" fill="url(#type)" font-size="108" font-weight="600" letter-spacing="-2">Hublot Cheung</text>'
         '<text x="600" y="298" fill="#e2e2e9" font-size="30" font-weight="400" letter-spacing="-.5">A little slow, a little fast</text>'
         '<text x="600" y="348" fill="#9a9ba6" font-size="17">Learning to build things worth playing</text>'
         '<text x="600" y="498" fill="#81838f" font-size="10" letter-spacing="1.5">© HUBLOT CHEUNG</text>'
         '</g>'
-        '<path d="M 235 441 Q 600 391 965 441" stroke="url(#line)" stroke-width="18" opacity=".26" '
-        'filter="url(#soft)" fill="none"/>'
-        '<path d="M 235 441 Q 600 391 965 441" stroke="url(#line)" stroke-width="6" opacity=".5" '
-        'filter="url(#core)" fill="none"/>'
-        '<path d="M 235 441 Q 600 391 965 441" stroke="url(#line)" stroke-width="1.5" fill="none"/>'
+        f'{arc("M 235 441 Q 600 391 965 441")}'
         '</g></svg>\n'
     )
 
