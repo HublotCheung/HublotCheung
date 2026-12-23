@@ -1,9 +1,9 @@
 <!-- IDENTITY:START -->
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="images/identity-mobile-dark.svg?v=087613cafaeb">
-  <source media="(max-width: 600px)" srcset="images/identity-mobile-light.svg?v=087613cafaeb">
-  <source media="(prefers-color-scheme: dark)" srcset="images/identity-dark.svg?v=4d84561805af">
-  <img src="images/identity-light.svg?v=4d84561805af" alt="Hublot Cheung — A beginner who enjoys little games and fun projects. A little slow, a little fast" width="100%">
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="images/identity-mobile-dark.svg?v=0bc73066ef9f">
+  <source media="(max-width: 600px)" srcset="images/identity-mobile-light.svg?v=0bc73066ef9f">
+  <source media="(prefers-color-scheme: dark)" srcset="images/identity-dark.svg?v=93af2356acec">
+  <img src="images/identity-light.svg?v=93af2356acec" alt="Hublot Cheung — A beginner who enjoys little games and fun projects. A little slow, a little fast" width="100%">
 </picture>
 <!-- IDENTITY:END -->
 
@@ -34,10 +34,10 @@
 ## Development log
 
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="images/overview-mobile-dark.svg?v=833af757713d">
-  <source media="(max-width: 600px)" srcset="images/overview-mobile-light.svg?v=833af757713d">
-  <source media="(prefers-color-scheme: dark)" srcset="images/overview-dark.svg?v=c9141bbcc485">
-  <img src="images/overview-light.svg?v=c9141bbcc485" alt="58 contributions over 7 days; 5 active days; 7 repositories, 2 private; 6 projects; 10.7 MB of code" width="900">
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="images/overview-mobile-dark.svg?v=9467afdb1927">
+  <source media="(max-width: 600px)" srcset="images/overview-mobile-light.svg?v=9467afdb1927">
+  <source media="(prefers-color-scheme: dark)" srcset="images/overview-dark.svg?v=9377ff02d5d1">
+  <img src="images/overview-light.svg?v=9377ff02d5d1" alt="59 contributions over 7 days; 5 active days; 7 repositories, 2 private; 6 projects; 10.7 MB of code" width="900">
 </picture>
 
 2026-12-17 — 2026-12-23 · UTC
@@ -50,17 +50,17 @@
 </picture>
 
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="images/contributions-mobile-dark.svg?v=2786cabb733e">
-  <source media="(max-width: 600px)" srcset="images/contributions-mobile-light.svg?v=2786cabb733e">
-  <source media="(prefers-color-scheme: dark)" srcset="images/contributions-dark.svg?v=2c12cff67bff">
-  <img src="images/contributions-light.svg?v=2c12cff67bff" alt="GitHub contributions over the last 30 days" width="900">
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="images/contributions-mobile-dark.svg?v=7ec9085007f6">
+  <source media="(max-width: 600px)" srcset="images/contributions-mobile-light.svg?v=7ec9085007f6">
+  <source media="(prefers-color-scheme: dark)" srcset="images/contributions-dark.svg?v=59213686b36c">
+  <img src="images/contributions-light.svg?v=59213686b36c" alt="GitHub contributions over the last 30 days" width="900">
 </picture>
 
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="images/snake-mobile-dark.svg?v=0dd8fe04b08a">
-  <source media="(max-width: 600px)" srcset="images/snake-mobile-light.svg?v=f91e9747c929">
-  <source media="(prefers-color-scheme: dark)" srcset="images/snake-dark.svg?v=62f92a32b6b6">
-  <img src="images/snake-light.svg?v=d330fcd7fc3f" alt="Neon contribution snake: 205 contributions in 30 days, 19 active days, daily peak 46. Annual public cells and 30-day statistics use different scopes." width="900">
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="images/snake-mobile-dark.svg?v=fd5d44affbbd">
+  <source media="(max-width: 600px)" srcset="images/snake-mobile-light.svg?v=32363397e68f">
+  <source media="(prefers-color-scheme: dark)" srcset="images/snake-dark.svg?v=5472d18981ac">
+  <img src="images/snake-light.svg?v=1c7ef9bedc2d" alt="Neon contribution snake: 206 contributions in 30 days, 19 active days, daily peak 46. Annual public cells and 30-day statistics use different scopes." width="900">
 </picture>
 
 ## Let's connect
@@ -73,5 +73,5 @@ Let's share ideas and learn together. Try a game, explore the source, or leave y
 
 ---
 
-**Last updated**: 2026-12-23 11:49 (UTC+8)
+**Last updated**: 2026-12-23 14:20 (UTC+8)
 <!-- PROFILE:END -->
