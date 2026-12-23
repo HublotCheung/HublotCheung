@@ -384,6 +384,86 @@ def picture(stem, alt, width, versions, joined=False):
     )
 
 
+def about_robot(width):
+    """One shared 32-second timeline keeps gestures, eyes and sleep in sync."""
+    styles = (
+        '@keyframes robot-drift{0%,100%{transform:translate(0,0)}'
+        '35%{transform:translate(0,-1.6px)}70%{transform:translate(.4px,-.6px)}}'
+        '@keyframes robot-move{0%,18%,45%,48%,66%,100%{transform:translate(0,0) rotate(0deg)}'
+        '22%,30%,38%{transform:translate(-1px,-1px) rotate(-6deg)}'
+        '26%,34%,42%{transform:translate(1px,-1px) rotate(6deg)}'
+        '51%,57%,63%{transform:translate(0,-2px) rotate(0deg)}'
+        '54%,60%{transform:translate(0,0) rotate(0deg)}'
+        '72%,86%{transform:translate(0,1px) rotate(3deg)}'
+        '91%,95%{transform:translate(0,-.5px) rotate(0deg)}}'
+        '@keyframes robot-nod{0%,18%,45%,66%,94%,100%{transform:rotate(0deg)}'
+        '23%,31%,39%{transform:rotate(3deg)}27%,35%,43%{transform:rotate(-3deg)}'
+        '51%,57%,63%{transform:rotate(-2deg)}'
+        '73%,86%{transform:translateY(1px) rotate(8deg)}90%{transform:rotate(-2deg)}}'
+        '@keyframes robot-eyelids{0%,6%,7.2%,17%,18.2%,35%,36.2%,61%,62.2%,69%,92%,100%{transform:scaleY(1)}'
+        '6.5%,17.5%,35.5%,61.5%,90.5%{transform:scaleY(.12)}'
+        '73%,87%{transform:scaleY(.12)}89%{transform:scaleY(.8)}}'
+        '@keyframes robot-left-arm{0%,18%,45%,48%,66%,70%,89%,100%{transform:rotate(0deg)}'
+        '22%,30%,38%{transform:rotate(55deg)}26%,34%,42%{transform:rotate(-15deg)}'
+        '51%,57%,63%{transform:rotate(70deg)}54%,60%{transform:rotate(0deg)}'
+        '74%,85%{transform:rotate(-12deg)}}'
+        '@keyframes robot-right-arm{0%,18%,45%,48%,66%,70%,89%,100%{transform:rotate(0deg)}'
+        '22%,30%,38%{transform:rotate(15deg)}26%,34%,42%{transform:rotate(-55deg)}'
+        '51%,57%,63%{transform:rotate(-70deg)}54%,60%{transform:rotate(0deg)}'
+        '74%,85%{transform:rotate(12deg)}}'
+        '@keyframes robot-left-foot{0%,18%,45%,48%,66%,100%{transform:rotate(0deg)}'
+        '22%,30%,38%{transform:rotate(12deg)}26%,34%,42%{transform:rotate(-8deg)}'
+        '51%,57%,63%{transform:translateX(-1.5px) rotate(24deg)}54%,60%{transform:rotate(0deg)}}'
+        '@keyframes robot-right-foot{0%,18%,45%,48%,66%,100%{transform:rotate(0deg)}'
+        '22%,30%,38%{transform:rotate(8deg)}26%,34%,42%{transform:rotate(-12deg)}'
+        '51%,57%,63%{transform:translateX(1.5px) rotate(-24deg)}54%,60%{transform:rotate(0deg)}}'
+        '@keyframes robot-sleep{0%,70%,91%,100%{opacity:0;transform:translateY(1px)}'
+        '76%,85%{opacity:.75;transform:translateY(-1px)}}'
+        '.robot-drift{animation:robot-drift 4.8s ease-in-out infinite}'
+        '.robot-motion{animation:robot-move 32s ease-in-out infinite}'
+        '.robot-head{animation:robot-nod 32s ease-in-out infinite}'
+        '.robot-eyes{transform-box:fill-box;transform-origin:center;animation:robot-eyelids 32s linear infinite}'
+        '.robot-left-arm{animation:robot-left-arm 32s ease-in-out infinite}'
+        '.robot-right-arm{animation:robot-right-arm 32s ease-in-out infinite}'
+        '.robot-left-foot{animation:robot-left-foot 32s ease-in-out infinite}'
+        '.robot-right-foot{animation:robot-right-foot 32s ease-in-out infinite}'
+        '.robot-z{opacity:0;animation:robot-sleep 32s ease-in-out infinite}'
+        '@media(prefers-reduced-motion:reduce){#about-robot *{animation:none!important}'
+        '.robot-z{opacity:0!important}}'
+    )
+    return (
+        '<defs><linearGradient id="robot-shell" x1="0" y1="0" x2="1" y2="1">'
+        '<stop stop-color="#d9edf2"/><stop offset=".55" stop-color="#9fbbd0"/>'
+        '<stop offset="1" stop-color="#b7a6df"/></linearGradient></defs>'
+        f'<style>{styles}</style>'
+        f'<g id="about-robot" transform="translate({width-64} 32)" aria-hidden="true">'
+        '<g class="robot-drift"><g class="robot-motion"><g class="robot-head">'
+        '<path d="M 0 -16 V -21" stroke="#9fbbd0" stroke-width="1.5"/>'
+        '<circle cy="-23" r="2.5" fill="#7ce9f5"/>'
+        '<rect x="-18" y="-8" width="4" height="8" rx="2" fill="#b7a6df"/>'
+        '<rect x="14" y="-8" width="4" height="8" rx="2" fill="#9fbbd0"/>'
+        '<rect x="-15" y="-16" width="30" height="23" rx="8" fill="url(#robot-shell)"/>'
+        '<rect x="-11.5" y="-12" width="23" height="15" rx="5" fill="#111a28"/>'
+        '<g class="robot-eyes"><rect x="-7" y="-7" width="4" height="5" rx="2" fill="#7ce9f5"/>'
+        '<rect x="3" y="-7" width="4" height="5" rx="2" fill="#b7a6ff"/></g></g>'
+        '<rect x="-3" y="7" width="6" height="3" rx="1" fill="#91aabd"/>'
+        '<rect x="-10" y="10" width="20" height="12" rx="5" fill="url(#robot-shell)"/>'
+        '<rect x="-4" y="13.5" width="8" height="3" rx="1.5" fill="#243647"/>'
+        '<g transform="translate(-10 13)"><g class="robot-left-arm">'
+        '<path d="M 0 0 L -8 3" stroke="#9fbbd0" stroke-width="3" stroke-linecap="round"/></g></g>'
+        '<g transform="translate(10 13)"><g class="robot-right-arm">'
+        '<path d="M 0 0 L 8 3" stroke="#9fbbd0" stroke-width="3" stroke-linecap="round"/></g></g>'
+        '<g transform="translate(-4.5 20)"><g class="robot-left-foot">'
+        '<rect x="-2.5" y="1" width="5" height="3" rx="1.5" fill="#9fbbd0"/></g></g>'
+        '<g transform="translate(4.5 20)"><g class="robot-right-foot">'
+        '<rect x="-2.5" y="1" width="5" height="3" rx="1.5" fill="#b7a6df"/></g></g>'
+        '</g>'
+        '<g class="robot-z" fill="#b7bbce" font-weight="400">'
+        '<text x="21" y="-12" font-size="8">z</text><text x="27" y="-20" font-size="6">z</text>'
+        '</g></g></g>'
+    )
+
+
 def identity_panel(mobile=False, about=False):
     width = 470 if mobile else 900
     if about:
@@ -402,33 +482,7 @@ def identity_panel(mobile=False, about=False):
                      "Still learning, always curious.",
                      "Feedback and shared learning are always welcome."]
         body = text(28, 35, "About me", "#7ce9f5", 18)
-        body += (
-            '<defs><linearGradient id="robot-shell" x1="0" y1="0" x2="1" y2="1">'
-            '<stop stop-color="#d9edf2"/><stop offset=".55" stop-color="#9fbbd0"/>'
-            '<stop offset="1" stop-color="#b7a6df"/></linearGradient></defs>'
-            '<style>@keyframes robot-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}'
-            '@keyframes robot-blink{0%,92%,98%,100%{transform:scaleY(1)}95%{transform:scaleY(.12)}}'
-            '.robot-float{animation:robot-float 4.6s ease-in-out infinite}'
-            '.robot-eyes{transform-box:fill-box;transform-origin:center;animation:robot-blink 6s ease-in-out infinite}'
-            '@media(prefers-reduced-motion:reduce){.robot-float,.robot-eyes{animation:none!important}}</style>'
-            f'<g id="about-robot" transform="translate({width-64} 32)" aria-hidden="true">'
-            '<g class="robot-float">'
-            '<path d="M 0 -16 V -21" stroke="#9fbbd0" stroke-width="1.5"/>'
-            '<circle cy="-23" r="2.5" fill="#7ce9f5"/>'
-            '<rect x="-18" y="-8" width="4" height="8" rx="2" fill="#b7a6df"/>'
-            '<rect x="14" y="-8" width="4" height="8" rx="2" fill="#9fbbd0"/>'
-            '<rect x="-15" y="-16" width="30" height="23" rx="8" fill="url(#robot-shell)"/>'
-            '<rect x="-11.5" y="-12" width="23" height="15" rx="5" fill="#111a28"/>'
-            '<g class="robot-eyes"><rect x="-7" y="-7" width="4" height="5" rx="2" fill="#7ce9f5"/>'
-            '<rect x="3" y="-7" width="4" height="5" rx="2" fill="#b7a6ff"/></g>'
-            '<rect x="-3" y="7" width="6" height="3" rx="1" fill="#91aabd"/>'
-            '<rect x="-10" y="10" width="20" height="12" rx="5" fill="url(#robot-shell)"/>'
-            '<rect x="-4" y="13.5" width="8" height="3" rx="1.5" fill="#243647"/>'
-            '<path d="M -10 13 L -15 15 M 10 13 L 15 15" stroke="#9fbbd0" stroke-width="3" stroke-linecap="round"/>'
-            '<rect x="-7" y="21" width="5" height="3" rx="1.5" fill="#9fbbd0"/>'
-            '<rect x="2" y="21" width="5" height="3" rx="1.5" fill="#b7a6df"/>'
-            '</g></g>'
-        )
+        body += about_robot(width)
         for i, line in enumerate(lines):
             y = (70+i*25+(10 if i>=1 else 0)+(8 if i>=5 else 0)) if mobile else (70,104,132,166)[i]
             body += text(28, y, line, "#e8eaf4" if i==0 else "#b7bbce", 15 if mobile else 16)
