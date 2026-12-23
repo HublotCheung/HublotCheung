@@ -282,14 +282,9 @@ def language_chart(languages, theme, mobile=False):
         fraction = count / total
         dash = (f'stroke-dasharray="{fraction*perimeter:.3f} {perimeter:.3f}" '
                 f'stroke-dashoffset="{-offset*perimeter:.3f}" transform="rotate(-90 {cx} {cy})"')
-        body += (
-            f'<defs><linearGradient id="language-{i}" x1="0%" y1="100%" x2="100%" y2="0%">'
-            f'<stop stop-color="{mix_rgb(COLORS[i], "#23304e", .32)}"/>'
-            f'<stop offset=".5" stop-color="{COLORS[i]}"/>'
-            f'<stop offset="1" stop-color="{mix_rgb(COLORS[i], "#ecfaff", .28)}"/>'
-            '</linearGradient></defs>'
-            f'<circle cx="{cx}" cy="{cy}" r="{radius}" fill="none" stroke="url(#language-{i})" '
-            f'stroke-width="17" {dash}/>')
+        # Reuse the typography's exact gradient stops and direction.
+        body += (f'<circle cx="{cx}" cy="{cy}" r="{radius}" fill="none" '
+                 f'stroke="url(#face-{COLORS[i][1:]})" stroke-width="17" {dash}/>')
         offset += fraction
         x, y, right = (34, 287 + i * 30, 442) if mobile else (267, 105 + i * 27, 572)
         body += f'<circle cx="{x}" cy="{y-5}" r="4" fill="{COLORS[i]}"/>'
@@ -470,52 +465,48 @@ def visible_projects(projects):
             and r["full_name"].split("/")[0].lower() == USER.lower()]
 
 
-def project_stem(repo):
-    return "project-" + hashlib.sha256(repo["full_name"].encode()).hexdigest()[:12]
-
-
-def project_card(repo, index, mobile=False):
-    width, height = (470, 128) if mobile else (900, 112)
-    name = PROJECT_LABELS.get(repo["name"], repo["name"])
-    game = repo["name"] in PROJECT_LABELS
-    color = COLORS[index % len(COLORS)]
-    display_name = name if len(name) <= (29 if mobile else 48) else name[:26 if mobile else 45]+"…"
-    body = (
-        f'<defs><linearGradient id="project-accent" gradientUnits="userSpaceOnUse" x1="28" y1="{height-1}" x2="{width-28}" y2="{height-1}">'
-        f'<stop stop-color="{color}"/><stop offset="1" stop-color="{mix_rgb(color,"#263047",.55)}"/>'
-        '</linearGradient></defs>'
-        f'<rect x=".5" y=".5" width="{width-1}" height="{height-1}" rx="20" fill="#08090d" stroke="#282a38"/>'
-        f'<path d="M 28 {height-1} H {width-28}" stroke="url(#project-accent)" opacity=".55"/>'
-        f'<g font-family="{FONT}" font-weight="400">'
-        + text(28, 29, "Browser game" if game else "Code project", color, 11, 'letter-spacing="1"')
-        + text(28, 62, display_name, "#e6e9f1", 25 if mobile else 29,
-               'font-weight="300" letter-spacing="-.5"')
-        + text(28, 99 if mobile else 89,
-               "Play in your browser · No download" if game else "Explore the project and its source", "#b7bbce", 12)
-        + text(width-30, 69, "↗", "#d4d9e5", 28, 'text-anchor="end" font-weight="300"')
-        + '</g>'
-    )
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" '
-            f'viewBox="0 0 {width} {height}" role="img" aria-labelledby="title">'
-            f'<title id="title">{escape(name)}</title>{body}</svg>\n')
+def project_card(projects, theme, mobile=False):
+    visible = visible_projects(projects)
+    width, row = (470, 50) if mobile else (900, 44)
+    body = text(28, 35, "Small games & experiments", COLORS[0], 18)
+    body += text(28, 59, "A little learning with every project", "#b7bbce", 12)
+    for i, repo in enumerate(visible):
+        name = PROJECT_LABELS.get(repo["name"], repo["name"])
+        limit = 26 if mobile else 64
+        label = name if len(name)<=limit else name[:limit-1]+"…"
+        y = 98+i*row
+        body += text(28, y, f"{i+1:02d}", "#b7bbce", 12)
+        body += text(62, y, label, "#d4d9e5", 15, 'font-weight="400"')
+        body += text(width-28, y, "Browser game" if repo["name"] in PROJECT_LABELS else "Code project",
+                     "#b7bbce", 12, 'text-anchor="end"')
+        if i<len(visible)-1:
+            body += f'<path d="M 28 {y+17} H {width-28}" stroke="#29292e" opacity=".7"/>'
+    if not visible:
+        body += text(28, 98, "New projects are on the way", "#b7bbce", 14)
+    return svg(width, 102+max(1,len(visible))*row, theme,
+               "Games and projects: "+", ".join(PROJECT_LABELS.get(r["name"],r["name"]) for r in visible), body)
 
 
 def project_intro(projects, versions=None):
     visible = visible_projects(projects)
     if not visible:
         return "Learning interaction design and game rules through small projects."
-    rows = ["Small games, curious experiments, and a little learning along the way."]
+    plays, sources = [], []
     for repo in visible:
         name = escape(PROJECT_LABELS.get(repo["name"], repo["name"]), quote=True)
         source = f'https://github.com/{repo["full_name"]}'
         game = repo["name"] in PROJECT_LABELS
         destination = f'https://hublotcheung.github.io/{repo["name"]}/' if game else source
-        if versions is None:
-            rows.append(f'[{name}]({source})')
-            continue
-        card = picture(project_stem(repo), f"{name} — {'Play now' if game else 'Explore project'}", 900, versions)
-        rows.append(f'<p>\n<a href="{destination}">\n{card}\n</a>'
-                    + (f'<br>\n<a href="{source}">Source code ↗</a>' if game else '') + '\n</p>')
+        sources.append(f'<a href="{source}">{name}</a>')
+        if game:
+            plays.append(f'<a href="{destination}">{name}</a>')
+    rows = []
+    if versions is not None:
+        names = ", ".join(PROJECT_LABELS.get(r["name"],r["name"]) for r in visible)
+        rows.append(picture("projects", escape("Games & projects: "+names, quote=True), 900, versions))
+    if plays:
+        rows.append('<p><strong>Play</strong> &nbsp; '+" · ".join(plays)+'</p>')
+    rows.append('<p><strong>Source</strong> &nbsp; '+" · ".join(sources)+'</p>')
     return "\n\n".join(rows)
 
 
@@ -893,14 +884,10 @@ def generate(public, projects, unavailable, languages, calendar, now, all_reposi
         raise ValueError(f"Missing calendar dates: {sorted(missing)}; refusing to replace them with zero.")
     days = {day: calendar[day] for day in dates}
     rendered = {}
-    for index, repo in enumerate(visible_projects(projects)):
-        for theme in THEMES:
-            for mobile in (False, True):
-                suffix = "-mobile" if mobile else ""
-                rendered[f"{project_stem(repo)}{suffix}-{theme}.svg"] = project_card(repo, index, mobile)
     for theme in THEMES:
         for mobile in (False, True):
             suffix = "-mobile" if mobile else ""
+            rendered[f"projects{suffix}-{theme}.svg"] = project_card(projects, theme, mobile)
             rendered[f"identity{suffix}-{theme}.svg"] = identity_panel(mobile)
             rendered[f"about{suffix}-{theme}.svg"] = identity_panel(mobile, about=True)
         rendered[f"languages-{theme}.svg"] = language_chart(languages, theme)
@@ -998,6 +985,10 @@ Let's share ideas and learn together. Try a game, explore the source, or leave y
     }
     assets = ROOT / "images"
     assets.mkdir(exist_ok=True)
+    # Retire only the previous generator's per-project cards.
+    for obsolete in assets.glob("project-*.svg"):
+        if re.fullmatch(r"project-[0-9a-f]{12}(?:-mobile)?-(?:dark|light)\.svg", obsolete.name):
+            obsolete.unlink()
     for name, content in rendered.items():
         (assets / name).write_text(content, encoding="utf-8")
     data_path = ROOT / "data/profile.json"
