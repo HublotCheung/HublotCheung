@@ -213,13 +213,10 @@ def phosphor(color):
 
 
 def neon_text(x, y, value, color, size=14, extra="", weight=400):
-    """Colored emission, local bloom and a sharp glyph; never a white outline."""
+    """Keep the colored glyph and its typography, without any glow copies."""
     label = escape(str(value))
     base = f'x="{x}" y="{y}" font-size="{size}" font-weight="{weight}" {extra}'
     return (
-        f'<text {base} aria-hidden="true" fill="{color}" opacity="{.65 if size>=20 else .24}" filter="url(#halo-wide)">{label}</text>'
-        f'<text {base} aria-hidden="true" fill="{color}" opacity="{.82 if size>=20 else .42}" filter="url(#halo-mid)">{label}</text>'
-        f'<text {base} aria-hidden="true" fill="{color}" opacity=".7" filter="url(#halo-tight)">{label}</text>'
         f'<text {base} fill="url(#face-{color[1:]})" stroke="{color}" stroke-width=".24" paint-order="stroke">{label}</text>'
     )
 
@@ -292,7 +289,6 @@ def language_chart(languages, theme, mobile=False):
                      f'stroke-width="{thickness}" opacity="{opacity}"{effect} {dash}/>')
         offset += fraction
         x, y, right = (34, 287 + i * 30, 442) if mobile else (267, 105 + i * 27, 572)
-        body += f'<circle cx="{x}" cy="{y-5}" r="8" fill="{COLORS[i]}" opacity=".5" filter="url(#halo-mid)"/>'
         body += f'<circle cx="{x}" cy="{y-5}" r="4" fill="{COLORS[i]}"/>'
         body += text(x+15, y, name, COLORS[i])
         body += neon_text(right, y, f"{fraction:.2%}", COLORS[i], 14, 'text-anchor="end"')
@@ -404,11 +400,6 @@ def identity_panel(mobile=False, about=False):
         '<linearGradient id="type" x1="0%" y1="80%" x2="100%" y2="10%">'
         '<stop stop-color="#70e6f4"/><stop offset=".38" stop-color="#b9f5ff"/>'
         '<stop offset=".56" stop-color="#dadcfb"/><stop offset="1" stop-color="#ae9cff"/></linearGradient>'
-        '<filter id="wordmark" x="-25%" y="-65%" width="150%" height="230%" color-interpolation-filters="sRGB">'
-        '<feGaussianBlur stdDeviation="9" result="wide"/><feComponentTransfer in="wide" result="bloom">'
-        '<feFuncA type="linear" slope=".55"/></feComponentTransfer><feGaussianBlur in="SourceGraphic" stdDeviation="1.8" result="edge"/>'
-        '<feMerge><feMergeNode in="bloom"/><feMergeNode in="edge"/><feMergeNode in="SourceGraphic"/></feMerge></filter>'
-        '<style>text[fill="url(#type)"]{filter:url(#wordmark)}</style>'
         '<linearGradient id="line"><stop stop-color="#08090d" stop-opacity="0"/>'
         '<stop offset=".25" stop-color="#73d7ed"/><stop offset=".52" stop-color="#b1a3ff"/>'
         '<stop offset=".77" stop-color="#d39bbd"/><stop offset="1" stop-color="#08090d" stop-opacity="0"/>'
