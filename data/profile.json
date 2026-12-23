@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-23T10:50:24.382907+00:00",
+  "updated_at": "2026-12-23T17:39:01.186907+00:00",
   "public_repositories": 5,
   "total_repositories": 7,
   "private_repositories": 2,
@@ -35,7 +35,7 @@
     "Python": 31502,
     "Rust": 365,
     "Shell": 2541,
-    "TypeScript": 5360938,
+    "TypeScript": 5469924,
     "Vue": 979327
   },
   "contributions": {
@@ -103,9 +103,9 @@
     "projects-bottom-mobile-light.svg": "327292d19b7b",
     "identity-mobile-light.svg": "0bc73066ef9f",
     "about-mobile-light.svg": "1c75a5c17d7e",
-    "languages-light.svg": "e2dcbee3a44b",
+    "languages-light.svg": "8b617b141de1",
     "contributions-light.svg": "6fee6ccd77e6",
-    "languages-mobile-light.svg": "f832e57e93e9",
+    "languages-mobile-light.svg": "5ffe9be892b9",
     "contributions-mobile-light.svg": "c7d0f3e0d6d0",
     "projects-top-dark.svg": "70ab8a9b534a",
     "projects-link-85b44bca309d-name-dark.svg": "d1b0edc6eb9e",
@@ -139,17 +139,17 @@
     "projects-bottom-mobile-dark.svg": "327292d19b7b",
     "identity-mobile-dark.svg": "0bc73066ef9f",
     "about-mobile-dark.svg": "1c75a5c17d7e",
-    "languages-dark.svg": "e2dcbee3a44b",
+    "languages-dark.svg": "8b617b141de1",
     "contributions-dark.svg": "6fee6ccd77e6",
-    "languages-mobile-dark.svg": "f832e57e93e9",
+    "languages-mobile-dark.svg": "5ffe9be892b9",
     "contributions-mobile-dark.svg": "c7d0f3e0d6d0",
     "snake-light.svg": "0a7225751036",
     "snake-mobile-light.svg": "45b7bd4d96bc",
     "snake-dark.svg": "0c2d082a01f2",
     "snake-mobile-dark.svg": "dfb0f1ad8ff4",
-    "overview-light.svg": "7a78f4cfb3f5",
-    "overview-mobile-light.svg": "2cd57b9f866f",
-    "overview-dark.svg": "7a78f4cfb3f5",
-    "overview-mobile-dark.svg": "2cd57b9f866f"
+    "overview-light.svg": "525fc079c09d",
+    "overview-mobile-light.svg": "56006420a2be",
+    "overview-dark.svg": "525fc079c09d",
+    "overview-mobile-dark.svg": "56006420a2be"
   }
 }
