@@ -403,15 +403,30 @@ def identity_panel(mobile=False, about=False):
                      "Feedback and shared learning are always welcome."]
         body = text(28, 35, "About me", "#7ce9f5", 18)
         body += (
-            '<style>@keyframes about-orbit{0%,100%{transform:translate(0px,0px)}'
-            '50%{transform:translate(0px,-4px)}}'
-            '@keyframes about-signal{0%,100%{opacity:.4}50%{opacity:1}}'
-            '@media(prefers-reduced-motion:reduce){.about-orbit,.about-signal{animation:none!important}}</style>'
-            f'<g transform="translate({width-62} 28)" aria-hidden="true">'
-            '<g class="about-orbit" style="animation:about-orbit 4s ease-in-out infinite">'
-            '<path d="M -12 -5 L -18 0 L -12 5 M 12 -5 L 18 0 L 12 5" '
-            'fill="none" stroke="#b7a6ff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>'
-            '<circle class="about-signal" r="2.5" fill="#7ce9f5" style="animation:about-signal 4s ease-in-out infinite"/>'
+            '<defs><linearGradient id="robot-shell" x1="0" y1="0" x2="1" y2="1">'
+            '<stop stop-color="#d9edf2"/><stop offset=".55" stop-color="#9fbbd0"/>'
+            '<stop offset="1" stop-color="#b7a6df"/></linearGradient></defs>'
+            '<style>@keyframes robot-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}'
+            '@keyframes robot-blink{0%,92%,98%,100%{transform:scaleY(1)}95%{transform:scaleY(.12)}}'
+            '.robot-float{animation:robot-float 4.6s ease-in-out infinite}'
+            '.robot-eyes{transform-box:fill-box;transform-origin:center;animation:robot-blink 6s ease-in-out infinite}'
+            '@media(prefers-reduced-motion:reduce){.robot-float,.robot-eyes{animation:none!important}}</style>'
+            f'<g id="about-robot" transform="translate({width-64} 32)" aria-hidden="true">'
+            '<g class="robot-float">'
+            '<path d="M 0 -16 V -21" stroke="#9fbbd0" stroke-width="1.5"/>'
+            '<circle cy="-23" r="2.5" fill="#7ce9f5"/>'
+            '<rect x="-18" y="-8" width="4" height="8" rx="2" fill="#b7a6df"/>'
+            '<rect x="14" y="-8" width="4" height="8" rx="2" fill="#9fbbd0"/>'
+            '<rect x="-15" y="-16" width="30" height="23" rx="8" fill="url(#robot-shell)"/>'
+            '<rect x="-11.5" y="-12" width="23" height="15" rx="5" fill="#111a28"/>'
+            '<g class="robot-eyes"><rect x="-7" y="-7" width="4" height="5" rx="2" fill="#7ce9f5"/>'
+            '<rect x="3" y="-7" width="4" height="5" rx="2" fill="#b7a6ff"/></g>'
+            '<rect x="-3" y="7" width="6" height="3" rx="1" fill="#91aabd"/>'
+            '<rect x="-10" y="10" width="20" height="12" rx="5" fill="url(#robot-shell)"/>'
+            '<rect x="-4" y="13.5" width="8" height="3" rx="1.5" fill="#243647"/>'
+            '<path d="M -10 13 L -15 15 M 10 13 L 15 15" stroke="#9fbbd0" stroke-width="3" stroke-linecap="round"/>'
+            '<rect x="-7" y="21" width="5" height="3" rx="1.5" fill="#9fbbd0"/>'
+            '<rect x="2" y="21" width="5" height="3" rx="1.5" fill="#b7a6df"/>'
             '</g></g>'
         )
         for i, line in enumerate(lines):
@@ -893,8 +908,13 @@ def calendar_annotations(source, end_day, mobile=False):
         day = mapping.get((float(cell.get("x")),float(cell.get("y"))))
         return tag[:-2]+f'><title>{day.isoformat()}</title></rect>' if day else tag
     source = re.sub(r'<rect\b[^>]*class="c(?: [^"]*)?"[^>]*/>', dated, source)
+    weekday_size = 18 if mobile else 10
+    weekdays = "".join(text(-9, 8+16*row+weekday_size*.35, label, "#b7bbce", weekday_size,
+                           'text-anchor="end"')
+                       for row, label in ((1, "Mon"), (3, "Wed"), (5, "Fri")))
     return source.replace("</svg>", '<g id="calendar-months" aria-label="Calendar months">'
-                          +"".join(labels)+"</g></svg>")
+                          +"".join(labels)+'</g><g id="calendar-weekdays" aria-label="Days of the week">'
+                          +weekdays+"</g></svg>")
 
 
 def skin_snake(source, days=None, mobile=False):
@@ -951,9 +971,14 @@ def skin_snake(source, days=None, mobile=False):
     body += text(28, 210, "Past year · Public contribution cells", "#d0d3e2", 12)
     # Nested viewBox preserves all original coordinates and avoids clipping moving segments.
     grid_y, grid_h = (218, 103) if mobile else (218, 185)
+    grid_viewbox = viewbox.group(1)
+    if 'id="calendar-weekdays"' in source:
+        vx, vy, vw, vh = map(float, bounds)
+        axis_left = min(vx, -60)
+        grid_viewbox = f"{axis_left:g} {vy:g} {vw+vx-axis_left:g} {vh:g}"
     source = re.sub(r'<svg\b[^>]*>', (
         f'<svg x="20" y="{grid_y}" width="{width-40}" height="{grid_h}" '
-        f'viewBox="{viewbox.group(1)}" xmlns="http://www.w3.org/2000/svg">'
+        f'viewBox="{grid_viewbox}" xmlns="http://www.w3.org/2000/svg">'
     ), source, count=1)
     # Keep a non-rendered original for exact repeatable restyling, including upstream CSS.
     body += f'<metadata id="snake-source">{escape(raw)}</metadata>' + source

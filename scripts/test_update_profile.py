@@ -393,6 +393,12 @@ class ProfileTests(unittest.TestCase):
         self.assertEqual([r.find("title").text for r in root.findall("rect")][:1],["2026-12-27"])
         self.assertEqual(root.findall("rect")[-1].find("title").text,"2027-01-05")
         self.assertIn("Jan &#x27;27",labeled)
+        labels=root.find("g[@id='calendar-weekdays']").findall("text")
+        self.assertEqual([t.text for t in labels],["Mon","Wed","Fri"])
+        self.assertEqual([float(t.get("y"))-3.5 for t in labels],[24,56,88])
+        mobile=ElementTree.fromstring(profile.calendar_annotations(source,"2027-01-05", True))
+        labels=mobile.find("g[@id='calendar-weekdays']").findall("text")
+        self.assertEqual([round(float(t.get("y"))-6.3,5) for t in labels],[24,56,88])
         self.assertEqual(profile.calendar_annotations(source,"2027-01-06"),source)
 
     def test_authenticated_listing_and_failure_are_explicit(self):
