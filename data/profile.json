@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-24T03:53:04.452618+00:00",
+  "updated_at": "2026-12-24T09:29:28.606614+00:00",
   "public_repositories": 5,
   "total_repositories": 7,
   "private_repositories": 2,
@@ -29,13 +29,13 @@
     "CSS": 296459,
     "Dockerfile": 1385,
     "HTML": 47858,
-    "JavaScript": 3918765,
+    "JavaScript": 3923495,
     "Lua": 17458,
     "NSIS": 893,
     "Python": 31502,
     "Rust": 365,
     "Shell": 2541,
-    "TypeScript": 5469924,
+    "TypeScript": 5614320,
     "Vue": 979327
   },
   "contributions": {
@@ -103,9 +103,9 @@
     "projects-bottom-mobile-light.svg": "327292d19b7b",
     "identity-mobile-light.svg": "0bc73066ef9f",
     "about-mobile-light.svg": "1c75a5c17d7e",
-    "languages-light.svg": "8b617b141de1",
+    "languages-light.svg": "86dccaadc961",
     "contributions-light.svg": "8c413d8517dd",
-    "languages-mobile-light.svg": "5ffe9be892b9",
+    "languages-mobile-light.svg": "f9f932d28ac7",
     "contributions-mobile-light.svg": "8cdbb6cfa741",
     "projects-top-dark.svg": "70ab8a9b534a",
     "projects-link-85b44bca309d-name-dark.svg": "d1b0edc6eb9e",
@@ -139,17 +139,17 @@
     "projects-bottom-mobile-dark.svg": "327292d19b7b",
     "identity-mobile-dark.svg": "0bc73066ef9f",
     "about-mobile-dark.svg": "1c75a5c17d7e",
-    "languages-dark.svg": "8b617b141de1",
+    "languages-dark.svg": "86dccaadc961",
     "contributions-dark.svg": "8c413d8517dd",
-    "languages-mobile-dark.svg": "5ffe9be892b9",
+    "languages-mobile-dark.svg": "f9f932d28ac7",
     "contributions-mobile-dark.svg": "8cdbb6cfa741",
     "snake-light.svg": "ee975e7c245b",
     "snake-mobile-light.svg": "4dd46ff593a8",
     "snake-dark.svg": "d11610023644",
     "snake-mobile-dark.svg": "5ae7850c1d68",
-    "overview-light.svg": "c1a8aea13b16",
-    "overview-mobile-light.svg": "b9e503ded184",
-    "overview-dark.svg": "c1a8aea13b16",
-    "overview-mobile-dark.svg": "b9e503ded184"
+    "overview-light.svg": "4fe4638d7c63",
+    "overview-mobile-light.svg": "02057491961c",
+    "overview-dark.svg": "4fe4638d7c63",
+    "overview-mobile-dark.svg": "02057491961c"
   }
 }
