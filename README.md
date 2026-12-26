@@ -34,33 +34,33 @@
 ## Development log
 
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="images/overview-mobile-dark.svg?v=3bc0e6c68e61">
-  <source media="(max-width: 600px)" srcset="images/overview-mobile-light.svg?v=3bc0e6c68e61">
-  <source media="(prefers-color-scheme: dark)" srcset="images/overview-dark.svg?v=3ca961bfbf44">
-  <img src="images/overview-light.svg?v=3ca961bfbf44" alt="34 contributions over 7 days; 4 active days; 7 repositories, 2 private; 6 projects; 10.9 MB of code" width="900">
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="images/overview-mobile-dark.svg?v=39531cbde219">
+  <source media="(max-width: 600px)" srcset="images/overview-mobile-light.svg?v=39531cbde219">
+  <source media="(prefers-color-scheme: dark)" srcset="images/overview-dark.svg?v=fb58a3df9de1">
+  <img src="images/overview-light.svg?v=fb58a3df9de1" alt="35 contributions over 7 days; 4 active days; 7 repositories, 2 private; 6 projects; 11.0 MB of code" width="900">
 </picture>
 
 2026-12-20 — 2026-12-26 · UTC
 
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="images/languages-mobile-dark.svg?v=f9f932d28ac7">
-  <source media="(max-width: 600px)" srcset="images/languages-mobile-light.svg?v=f9f932d28ac7">
-  <source media="(prefers-color-scheme: dark)" srcset="images/languages-dark.svg?v=86dccaadc961">
-  <img src="images/languages-light.svg?v=86dccaadc961" alt="Code bytes by language: TypeScript                     5.6 MB  ██████████░░░░░░░░░░  51.43%; JavaScript                     3.9 MB  ███████░░░░░░░░░░░░░  35.94%; Vue                          979.3 KB  ██░░░░░░░░░░░░░░░░░░   8.97%; CSS                          296.5 KB  █░░░░░░░░░░░░░░░░░░░   2.72%; Other                         55.3 KB  ░░░░░░░░░░░░░░░░░░░░   0.51%; HTML                          47.9 KB  ░░░░░░░░░░░░░░░░░░░░   0.44%" width="900">
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="images/languages-mobile-dark.svg?v=81fd8531289b">
+  <source media="(max-width: 600px)" srcset="images/languages-mobile-light.svg?v=81fd8531289b">
+  <source media="(prefers-color-scheme: dark)" srcset="images/languages-dark.svg?v=114392cc95ad">
+  <img src="images/languages-light.svg?v=114392cc95ad" alt="Code bytes by language: TypeScript                     5.7 MB  ██████████░░░░░░░░░░  51.78%; JavaScript                     3.9 MB  ███████░░░░░░░░░░░░░  35.70%; Vue                          979.3 KB  ██░░░░░░░░░░░░░░░░░░   8.88%; CSS                          296.5 KB  █░░░░░░░░░░░░░░░░░░░   2.69%; Other                         57.1 KB  ░░░░░░░░░░░░░░░░░░░░   0.52%; HTML                          48.0 KB  ░░░░░░░░░░░░░░░░░░░░   0.44%" width="900">
 </picture>
 
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="images/contributions-mobile-dark.svg?v=f56eac70ee56">
-  <source media="(max-width: 600px)" srcset="images/contributions-mobile-light.svg?v=f56eac70ee56">
-  <source media="(prefers-color-scheme: dark)" srcset="images/contributions-dark.svg?v=9acf54993098">
-  <img src="images/contributions-light.svg?v=9acf54993098" alt="GitHub contributions over the last 30 days" width="900">
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="images/contributions-mobile-dark.svg?v=4652c12f8d73">
+  <source media="(max-width: 600px)" srcset="images/contributions-mobile-light.svg?v=4652c12f8d73">
+  <source media="(prefers-color-scheme: dark)" srcset="images/contributions-dark.svg?v=6e5906a58be2">
+  <img src="images/contributions-light.svg?v=6e5906a58be2" alt="GitHub contributions over the last 30 days" width="900">
 </picture>
 
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="images/snake-mobile-dark.svg?v=b41a9ffaecb2">
-  <source media="(max-width: 600px)" srcset="images/snake-mobile-light.svg?v=b27602b1acdf">
-  <source media="(prefers-color-scheme: dark)" srcset="images/snake-dark.svg?v=9212fad0d300">
-  <img src="images/snake-light.svg?v=17443dad722a" alt="Neon contribution snake: 219 contributions in 30 days, 21 active days, daily peak 46. Annual public cells and 30-day statistics use different scopes." width="900">
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="images/snake-mobile-dark.svg?v=d8dcdf5fbc7c">
+  <source media="(max-width: 600px)" srcset="images/snake-mobile-light.svg?v=7d6f816eb5cf">
+  <source media="(prefers-color-scheme: dark)" srcset="images/snake-dark.svg?v=77cf56c3d29b">
+  <img src="images/snake-light.svg?v=a6f89cfc9ba6" alt="Neon contribution snake: 220 contributions in 30 days, 21 active days, daily peak 46. Annual public cells and 30-day statistics use different scopes." width="900">
 </picture>
 
 ## Let's connect
@@ -73,5 +73,5 @@ Let's share ideas and learn together. Try a game, explore the source, or leave y
 
 ---
 
-**Last updated**: 2026-12-26 16:09 (UTC+8)
+**Last updated**: 2026-12-26 16:50 (UTC+8)
 <!-- PROFILE:END -->
