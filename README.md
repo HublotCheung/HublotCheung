@@ -34,19 +34,19 @@
 ## Development log
 
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="images/overview-mobile-dark.svg?v=061e7f59e030">
-  <source media="(max-width: 600px)" srcset="images/overview-mobile-light.svg?v=061e7f59e030">
-  <source media="(prefers-color-scheme: dark)" srcset="images/overview-dark.svg?v=885ba77749ee">
-  <img src="images/overview-light.svg?v=885ba77749ee" alt="38 contributions over 7 days; 4 active days; 7 repositories, 2 private; 6 projects; 11.0 MB of code" width="900">
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="images/overview-mobile-dark.svg?v=b48fd38859f7">
+  <source media="(max-width: 600px)" srcset="images/overview-mobile-light.svg?v=b48fd38859f7">
+  <source media="(prefers-color-scheme: dark)" srcset="images/overview-dark.svg?v=319f48fcb71f">
+  <img src="images/overview-light.svg?v=319f48fcb71f" alt="38 contributions over 7 days; 4 active days; 7 repositories, 2 private; 6 projects; 11.1 MB of code" width="900">
 </picture>
 
 2026-12-20 — 2026-12-26 · UTC
 
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="images/languages-mobile-dark.svg?v=81fd8531289b">
-  <source media="(max-width: 600px)" srcset="images/languages-mobile-light.svg?v=81fd8531289b">
-  <source media="(prefers-color-scheme: dark)" srcset="images/languages-dark.svg?v=114392cc95ad">
-  <img src="images/languages-light.svg?v=114392cc95ad" alt="Code bytes by language: TypeScript                     5.7 MB  ██████████░░░░░░░░░░  51.78%; JavaScript                     3.9 MB  ███████░░░░░░░░░░░░░  35.70%; Vue                          979.3 KB  ██░░░░░░░░░░░░░░░░░░   8.88%; CSS                          296.5 KB  █░░░░░░░░░░░░░░░░░░░   2.69%; Other                         57.1 KB  ░░░░░░░░░░░░░░░░░░░░   0.52%; HTML                          48.0 KB  ░░░░░░░░░░░░░░░░░░░░   0.44%" width="900">
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="images/languages-mobile-dark.svg?v=161061e1b280">
+  <source media="(max-width: 600px)" srcset="images/languages-mobile-light.svg?v=161061e1b280">
+  <source media="(prefers-color-scheme: dark)" srcset="images/languages-dark.svg?v=5ed042e20046">
+  <img src="images/languages-light.svg?v=5ed042e20046" alt="Code bytes by language: TypeScript                     5.7 MB  ██████████░░░░░░░░░░  51.84%; JavaScript                     3.9 MB  ███████░░░░░░░░░░░░░  35.62%; Vue                          979.3 KB  ██░░░░░░░░░░░░░░░░░░   8.85%; CSS                          296.5 KB  █░░░░░░░░░░░░░░░░░░░   2.68%; Other                         64.1 KB  ░░░░░░░░░░░░░░░░░░░░   0.58%; HTML                          48.0 KB  ░░░░░░░░░░░░░░░░░░░░   0.43%" width="900">
 </picture>
 
 <picture>
@@ -73,5 +73,5 @@ Let's share ideas and learn together. Try a game, explore the source, or leave y
 
 ---
 
-**Last updated**: 2026-12-26 17:24 (UTC+8)
+**Last updated**: 2026-12-26 22:29 (UTC+8)
 <!-- PROFILE:END -->
