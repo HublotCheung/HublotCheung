@@ -34,13 +34,13 @@
 ## Development log
 
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="images/overview-mobile-dark.svg?v=232015bdb32f">
-  <source media="(max-width: 600px)" srcset="images/overview-mobile-light.svg?v=232015bdb32f">
-  <source media="(prefers-color-scheme: dark)" srcset="images/overview-dark.svg?v=0ecfcb9d5126">
-  <img src="images/overview-light.svg?v=0ecfcb9d5126" alt="12 contributions over 7 days; 3 active days; 7 repositories, 2 private; 6 projects; 11.1 MB of code" width="900">
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="images/overview-mobile-dark.svg?v=58deac94b46b">
+  <source media="(max-width: 600px)" srcset="images/overview-mobile-light.svg?v=58deac94b46b">
+  <source media="(prefers-color-scheme: dark)" srcset="images/overview-dark.svg?v=547865000af9">
+  <img src="images/overview-light.svg?v=547865000af9" alt="10 contributions over 7 days; 2 active days; 7 repositories, 2 private; 6 projects; 11.1 MB of code" width="900">
 </picture>
 
-2026-12-24 — 2026-12-30 · UTC
+2026-12-25 — 2026-12-31 · UTC
 
 <picture>
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="images/languages-mobile-dark.svg?v=ba424e026b40">
@@ -50,17 +50,17 @@
 </picture>
 
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="images/contributions-mobile-dark.svg?v=b517db0f4ac8">
-  <source media="(max-width: 600px)" srcset="images/contributions-mobile-light.svg?v=b517db0f4ac8">
-  <source media="(prefers-color-scheme: dark)" srcset="images/contributions-dark.svg?v=271866e40079">
-  <img src="images/contributions-light.svg?v=271866e40079" alt="GitHub contributions over the last 30 days" width="900">
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="images/contributions-mobile-dark.svg?v=7efa7a281127">
+  <source media="(max-width: 600px)" srcset="images/contributions-mobile-light.svg?v=7efa7a281127">
+  <source media="(prefers-color-scheme: dark)" srcset="images/contributions-dark.svg?v=6819f45ae6a2">
+  <img src="images/contributions-light.svg?v=6819f45ae6a2" alt="GitHub contributions over the last 30 days" width="900">
 </picture>
 
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="images/snake-mobile-dark.svg?v=1c8c8b4f1e36">
-  <source media="(max-width: 600px)" srcset="images/snake-mobile-light.svg?v=efed05915598">
-  <source media="(prefers-color-scheme: dark)" srcset="images/snake-dark.svg?v=5adf69a23c12">
-  <img src="images/snake-light.svg?v=207abaf973aa" alt="Neon contribution snake: 212 contributions in 30 days, 20 active days, daily peak 46. Annual public cells and 30-day statistics use different scopes." width="900">
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="images/snake-mobile-dark.svg?v=63ced0c089f3">
+  <source media="(max-width: 600px)" srcset="images/snake-mobile-light.svg?v=c35b34038aba">
+  <source media="(prefers-color-scheme: dark)" srcset="images/snake-dark.svg?v=792cb1f359e3">
+  <img src="images/snake-light.svg?v=84ad0f45c1a4" alt="Neon contribution snake: 204 contributions in 30 days, 19 active days, daily peak 46. Annual public cells and 30-day statistics use different scopes." width="900">
 </picture>
 
 ## Let's connect
@@ -73,5 +73,5 @@ Let's share ideas and learn together. Try a game, explore the source, or leave y
 
 ---
 
-**Last updated**: 2026-12-31 06:56 (UTC+8)
+**Last updated**: 2026-12-31 11:36 (UTC+8)
 <!-- PROFILE:END -->
